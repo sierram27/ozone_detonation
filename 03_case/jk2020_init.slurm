@@ -24,7 +24,7 @@ CASE_SRC=~/ozone_detonation/03_case/jk2020_driver_of8
 RUN=$SCRATCH/ozone_detonation/jk2020_init
 rm -rf "$RUN"; mkdir -p "$RUN"; cp -r "$CASE_SRC"/{0,constant,system} "$RUN"/
 cd "$RUN"
-echo "== Job $SLURM_JOB_ID on $(hostname) at $(date); case: $RUN (repo commit $(git -C ~/ozone_detonation rev-parse --short HEAD))"
+echo "== Job $SLURM_JOB_ID on $(hostname) at $(date); case: $RUN (from ~/ozone_detonation, an rsync copy of the repo)"
 
 echo "== [1] blockMesh + checkMesh"
 blockMesh > log.blockMesh 2>&1 || { tail -20 log.blockMesh; exit 1; }

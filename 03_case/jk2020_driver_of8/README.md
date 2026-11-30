@@ -50,5 +50,7 @@ see `../CHANGES.md` #14.
   field to equal its region value in every cell, ΣY = 1, U = 0, and both circles at the same x
   (expected cells: fresh 114 000, primer 2 240, driver box 3 600, each circle 80). Tested on the laptop with
   synthetic fields: passes, and a single wrong cell makes it fail.
-- Submit (after `git pull` in `~/ozone_detonation` on Stampede3):
+- Copy the repo to Stampede3 first (Mac; `~/ozone_detonation` there is an rsync copy, not a git clone; GUIDE part 4):
+  `rsync -av --exclude .git --exclude local_data ~/Documents/Research/repos/ozone_detonation/ stampede3:ozone_detonation/`
+- Submit:
   `cd $SCRATCH/ozone_detonation/logs && sbatch ~/ozone_detonation/03_case/jk2020_init.slurm`
