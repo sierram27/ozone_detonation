@@ -1,0 +1,102 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  6
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version         2.0;
+    format          ascii;
+
+    root            "/.automount/werner/Werner/bgschaid/bgschaid-foamStuff/DepositionTests";
+    case            "neutralTest";
+    instance        "system";
+    local           "";
+
+    class           dictionary;
+    object          setFieldsDict;
+}
+
+// Initialization of Johnson & Kercher, J. Comput. Phys. 423 (2020) 109826, Sec. 5.3-5.4,
+// Eqs. (5.3)-(5.4) and Fig. 5.9 (page 34). All gas at rest (0/U = 0). Mechanism stays FFCM2.
+// Mole ratios -> mass fractions with Cantera + constant/FFCM2_H2_Ar.yaml (see ../README.md).
+//   fresh  x > 0.025 m          Ar:O2:H2      = 7:1:2         6670 Pa  298 K
+//   primer 0.015 < x < 0.025 m  Ar:O2:H2:OH   = 7:1:2:0.01    6670 Pa  350 K
+//   driver x < 0.015 m          Ar:H2O:OH     = 8:2:0.01      5.5e5 Pa 3500 K
+//   two driver circles, radius 2.5 mm, centres (0.019, 0.015) and (0.019, 0.044) m  (paper text: 0.010, see circle 2)
+// Regions are applied in order; later ones overwrite earlier ones.
+
+defaultFieldValues
+(
+        volScalarFieldValue p   6670
+        volScalarFieldValue T   298
+        volScalarFieldValue H2  0.012772427774961983
+        volScalarFieldValue O2  0.10136213887480991
+        volScalarFieldValue H2O 0.0
+        volScalarFieldValue OH  0.0
+        volScalarFieldValue AR  0.8858654333502279
+);
+
+regions
+(
+    boxToCell   // primer, 0.015 < x < 0.025 m
+    {
+        box (0.015 -1 -1) (0.025 1 1);
+        fieldValues
+        (
+            volScalarFieldValue p   6670
+            volScalarFieldValue T   350
+            volScalarFieldValue H2  0.012765550439802023
+            volScalarFieldValue O2  0.10130756026110743
+            volScalarFieldValue H2O 0.0
+            volScalarFieldValue OH  0.0005384516774050422
+            volScalarFieldValue AR  0.8853884376216855
+        );
+    }
+    boxToCell   // driver, x < 0.015 m
+    {
+        box (-1 -1 -1) (0.015 1 1);
+        fieldValues
+        (
+            volScalarFieldValue p   5.5e5
+            volScalarFieldValue T   3500
+            volScalarFieldValue H2  0.0
+            volScalarFieldValue O2  0.0
+            volScalarFieldValue H2O 0.1012647355578092
+            volScalarFieldValue OH  0.00047799316059718596
+            volScalarFieldValue AR  0.8982572712815937
+        );
+    }
+    cylinderToCell   // driver circle 1
+    {
+        p1 (0.019 0.015 -1); p2 (0.019 0.015 1); radius 0.0025;
+        fieldValues
+        (
+            volScalarFieldValue p   5.5e5
+            volScalarFieldValue T   3500
+            volScalarFieldValue H2  0.0
+            volScalarFieldValue O2  0.0
+            volScalarFieldValue H2O 0.1012647355578092
+            volScalarFieldValue OH  0.00047799316059718596
+            volScalarFieldValue AR  0.8982572712815937
+        );
+    }
+    cylinderToCell   // driver circle 2
+    {
+        p1 (0.019 0.044 -1); p2 (0.019 0.044 1); radius 0.0025;   // Eq. 5.4 says x = 0.010 (inside the driver); Figs. 5.9/5.11 show x ~ 0.02. User decision 2026-11-30: 0.019
+        fieldValues
+        (
+            volScalarFieldValue p   5.5e5
+            volScalarFieldValue T   3500
+            volScalarFieldValue H2  0.0
+            volScalarFieldValue O2  0.0
+            volScalarFieldValue H2O 0.1012647355578092
+            volScalarFieldValue OH  0.00047799316059718596
+            volScalarFieldValue AR  0.8982572712815937
+        );
+    }
+);
+
+// ************************************************************************* //

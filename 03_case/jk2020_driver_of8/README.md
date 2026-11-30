@@ -1,0 +1,46 @@
+# `jk2020_driver_of8`: paper initialization (driver + two hot circles)
+
+A second case that starts **from rest, with no detonation yet**. It uses the initial condition of
+Johnson & Kercher, *J. Comput. Phys.* 423 (2020) 109826, Sec. 5.3–5.4, Eqs. (5.3)–(5.4), Fig. 5.9 (page 34).
+A high-pressure, hot driver launches a shock. The reaction catches up and a detonation forms; the two hot
+circles perturb it so that cells develop.
+
+It is a copy of `../coarse_mesh_slip_of8` (the ZND baseline). The baseline and its runs are not touched.
+
+## Initial condition (`system/setFieldsDict`, applied by OpenFOAM's `setFields`)
+All gas at rest (`0/U` = 0).
+
+| Region | Mole ratio | p (Pa) | T (K) | Mass fractions (Cantera, FFCM2) |
+|---|---|---|---|---|
+| fresh gas, x > 0.025 m | Ar:O2:H2 = 7:1:2 | 6670 | 298 | H2 0.012772, O2 0.101362, AR 0.885865 |
+| primer, 0.015 < x < 0.025 m | Ar:O2:H2:OH = 7:1:2:0.01 | 6670 | 350 | H2 0.012766, O2 0.101308, OH 0.000538, AR 0.885388 |
+| driver, x < 0.015 m | Ar:H2O:OH = 8:2:0.01 | 5.5e5 | 3500 | H2O 0.101265, OH 0.000478, AR 0.898257 |
+| circles, r = 2.5 mm, at (0.019, 0.015) and (0.019, 0.044) m | as the driver | 5.5e5 | 3500 | as the driver |
+
+- The regions are applied in the order of the table (later ones overwrite earlier ones).
+- x = 0.015 and 0.025 m are cell faces of the 0.5 mm mesh, so the strips are exact. The circles are
+  staircased (5 cells per radius); in the paper they were grid-aligned on a triangle mesh.
+- The mass fractions come from the mole ratios with Cantera and `constant/FFCM2_H2_Ar.yaml`
+  (laptop, `sdtoolbox` env). Check: the fresh-gas values are identical to the ones already in Ryan's
+  Stanford `setFieldsDict`.
+
+## Differences from the paper (all deliberate)
+| Item | Paper | Here | Why |
+|---|---|---|---|
+| Mechanism | Westbrook | **FFCM2** | AGENTS.md rule 8 |
+| Domain | 0.45 × 0.06 m | 0.5 × 0.06 m, 1000 × 120 cells, AMR 2 (0.125 mm finest) | user decision 2026-11-30: same mesh as the baseline, so only the initial condition differs |
+| Left/right boundaries | walls | **zeroGradient** (as the Stanford case) | user decision 2026-11-30. The driver gas can flow out on the left, so the start-up is weaker than in the paper |
+| Top/bottom | walls | slip walls | same thing for an inviscid run |
+| Circle 2 | Eq. 5.4: (0.010, 0.044) | **(0.019, 0.044)** | at x = 0.010 the circle lies wholly inside the driver and does nothing; Figs. 5.9/5.11 show both circles at x ≈ 0.02. User decision 2026-11-30 (worth confirming with Ryan) |
+| Method | DG p = 1, h = 90 µm | finite volume (detonationFoam, Kurganov), as the baseline | the solver is fixed |
+
+Everything else (solver, schemes, AMR, time-step control, FFCM2 files) is the same as the baseline;
+see `../CHANGES.md` #14.
+
+## Files changed vs `coarse_mesh_slip_of8`
+- `system/setFieldsDict`: the regions above (the header is Ryan's).
+- `0/OH`: new field (copy of `0/H2O` with the name changed). `setFields` can only set a field that has a file.
+
+## Status
+- 2026-11-30: case files written on the laptop. Not yet meshed or run.
+- Next: `init.slurm` (blockMesh + setFields + checks of each region) on `skx-dev`, 1 core, < 10 min.

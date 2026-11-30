@@ -1,0 +1,67 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  7
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+libs
+(
+    "libchemistryModel_DLB.so" 
+    "libdynamicMesh2D.so"
+    "libdynamicFvMesh2D.so"
+);
+
+
+application     detonationFoam_V2.0;   // v1.2: one solver; physics chosen in constant/solverTypeProperties (was detonationNSFoam_Sutherland)
+
+startFrom       latestTime;
+
+startTime       0e-6;
+
+stopAt          endTime;
+
+endTime         2e-4;
+
+deltaT          1e-9;
+
+writeControl    adjustableRunTime;
+
+writeInterval	1e-6;
+
+purgeWrite      0;
+
+writeFormat     ascii;
+
+writePrecision  12;
+
+writeCompression off;
+
+timeFormat      general;
+
+timePrecision   12;
+
+runTimeModifiable true;
+
+adjustTimeStep  yes;   // user decision 2026-11-17 (Stanford: no, fixed deltaT 1e-9). See 03_case/CHANGES.md #11
+
+useAcousticCourant yes;   // not read by detonationFoam v1.2 (kept from Stanford)
+
+maxCo           0.1;   // user decision 2026-11-17 (Stanford: 0.2, unused with fixed deltaT)
+maxDeltaT       9e-9;   // user decision 2026-11-17 (Stanford: 1e-6). Caps dt near the Co=0.1 step on level-2 (0.125 mm) cells. See 03_case/CHANGES.md #12
+maxAcousticCo	0.2;
+
+functions
+{
+}
+
+// ************************************************************************* //
