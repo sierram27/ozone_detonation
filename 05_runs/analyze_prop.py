@@ -19,6 +19,8 @@ Optional environment settings (for recycled runs, see recycle.slurm; unset = the
   REGIONS="before:0.40:0.474,after:0.55:0.77"
                  cell-size spectra and maxp zooms for each named lab-x range (m) separately,
                  e.g. the record made before a recycle and the one made after it.
+  T_MAX=5.6e-05  ignore log entries after this time (milestone plots of an earlier save, milestones.slurm).
+  If the time dir also holds U and the species mass fractions, fields_species.png shows them (Ux + 9 species).
 """
 import json, re, sys, os
 import numpy as np
@@ -49,6 +51,11 @@ for lp in log_path.split(","):
         keep = [i for i, tt in enumerate(t) if tt < lt[0]]
         t = [t[i] for i in keep] + lt; xs = [xs[i] for i in keep] + lx
 t, xs = np.array(t), np.array(xs)
+T_MAX = os.environ.get("T_MAX", "").strip()
+if T_MAX:
+    keep = t <= float(T_MAX) * (1 + 1e-9)
+    t, xs = t[keep], xs[keep]
+    summary["t_max_s"] = float(T_MAX)
 summary["logs"] = log_path.split(",")
 
 def fit(t0, t1):
@@ -72,7 +79,7 @@ summary.update({
     "D_mean_whole_run": D_all, "D_linear_fit_25us_to_end": D_fit25, "fit_points": n25,
     "D_fit_vs_CJ_percent": 100 * (D_fit25 / D_CJ - 1),
     "D_linear_fit_last_100us": D_last100, "D_last100_vs_CJ_percent": 100 * (D_last100 / D_CJ - 1),
-    "D_2us_windows_after_25us_min_max_std": [float(Dw[late].min()), float(Dw[late].max()), float(Dw[late].std())],
+    "D_2us_windows_after_25us_min_max_std": [float(Dw[late].min()), float(Dw[late].max()), float(Dw[late].std())] if late.any() else None,
 })
 
 fig, ax = plt.subplots(2, 1, figsize=(8, 7), sharex=True)
@@ -120,6 +127,25 @@ ax[2].set_title("T (K), final time"); fig.colorbar(im, ax=ax[2])
 for a in ax: a.set_ylabel("y (mm)")
 ax[2].set_xlabel("x (mm)" + (" (lab)" if OFFSET else ""))
 fig.tight_layout(); fig.savefig(f"{out}/fields_final.png", dpi=150); plt.close(fig)
+
+# ---------------------------------------------------------------- velocity + species (only if present)
+SPECIES = ["H2", "O2", "H2O", "OH", "H", "O", "HO2", "H2O2", "AR"]
+if all(os.path.exists(os.path.join(tdir, k)) for k in SPECIES + ["U"]):
+    txt = open(os.path.join(tdir, "U")).read()
+    m = re.search(r"internalField\s+nonuniform\s+List<vector>\s*(\d+)\s*\(", txt)
+    Ux = np.array([float(v.split()[0]) for v in re.findall(r"\(([^()]*)\)", txt[m.end():].split("\n)", 1)[0])])
+    assert Ux.size == int(m.group(1)) == cx.size, ("U", Ux.size)
+    panels = [("Ux (m/s)", Ux, "RdBu_r")] + [(f"{k} mass fraction", read_field(k), "viridis") for k in SPECIES]
+    fig, ax = plt.subplots(len(panels), 1, figsize=(16, 2.1 * len(panels)), sharex=True)
+    for a, (name, v, cm) in zip(ax, panels):
+        if cm == "RdBu_r":
+            vm = np.abs(v).max(); im = a.imshow(grid(v), origin="lower", extent=ext, cmap=cm, vmin=-vm, vmax=vm, aspect="equal")
+        else:
+            im = a.imshow(grid(v), origin="lower", extent=ext, cmap=cm, aspect="equal")
+        a.set_title(f"{name}, t = {t[-1]*1e6:.1f} µs", fontsize=9); a.set_ylabel("y (mm)"); fig.colorbar(im, ax=a, pad=0.01)
+    ax[-1].set_xlabel("x (mm)" + (" (lab)" if OFFSET else ""))
+    fig.tight_layout(); fig.savefig(f"{out}/fields_species.png", dpi=120); plt.close(fig)
+    summary["fields_species_png"] = True
 
 # ---------------------------------------------------------------- cell size from maxp
 def cell_size(xa, xb, tag=""):

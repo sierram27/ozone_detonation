@@ -17,6 +17,8 @@
 #   END_TIME     simulated end time in s                              (default: 2e-6)
 #   WRITE_INT    write interval in s                                  (default: 5e-7)
 #   RECONSTRUCT  1 = run reconstructPar -latestTime after the solver  (default: 0)
+#   INIT         initialized case (0/ + constant/polyMesh)              (default: $SCRATCH/ozone_detonation/init_case)
+#   CASE_SRC     case settings constant/ system/ from the repo         (default: 03_case/coarse_mesh_slip_of8)
 #   SW_LIMIT     stop when the leading shock reaches this x in m       (default: unset = keep
 #                the case value 1.0, i.e. never). The solver exits at once without a final
 #                save, so the last saved time is the previous WRITE_INT save.
@@ -41,8 +43,9 @@ NP=$SLURM_NTASKS                                   # number of MPI ranks = subdo
 
 source ~/ozone_detonation/01_environment/env.sh    # OpenFOAM 8 + our detonationFoam build
 
-INIT=$SCRATCH/ozone_detonation/init_case           # ZND-initialized fields + mesh from Step 4
-CASE_SRC=~/ozone_detonation/03_case/coarse_mesh_slip_of8   # current case settings (repo)
+# INIT and CASE_SRC can be overridden (e.g. jk2020_run.slurm); the defaults are the ZND baseline.
+INIT=${INIT:-$SCRATCH/ozone_detonation/init_case}           # initialized fields + mesh (ZND: Step 4)
+CASE_SRC=${CASE_SRC:-$HOME/ozone_detonation/03_case/coarse_mesh_slip_of8}   # case settings (repo)
 RUN=$SCRATCH/ozone_detonation/$RUN_NAME
 echo "== Job $SLURM_JOB_ID: $SLURM_JOB_NUM_NODES nodes, $NP ranks, on $(hostname) at $(date)"
 echo "== Run dir: $RUN   END_TIME=$END_TIME  WRITE_INT=$WRITE_INT"
@@ -54,7 +57,7 @@ if [ -f "$RUN/.decomposed_ok" ]; then
     ls -d processor0/[0-9]* | sed 's|processor0/||' | sort -g | tail -1 | xargs echo "   latest saved time:"
 else
     echo "== [1] NEW RUN: settings from $CASE_SRC, initial fields + mesh from $INIT"
-    [ -f "$INIT/0/T" ] && [ -d "$INIT/constant/polyMesh" ] || { echo "ERROR: $INIT is not initialized (run 04_znd_init/init.slurm)"; exit 1; }
+    [ -f "$INIT/0/T" ] && [ -d "$INIT/constant/polyMesh" ] || { echo "ERROR: $INIT is not initialized (ZND: 04_znd_init/init.slurm; jk2020: 03_case/jk2020_init.slurm)"; exit 1; }
     [ -d "$RUN" ] && { echo "   removing incomplete run dir from a failed setup"; rm -rf "$RUN"; }
     mkdir -p "$RUN"; cd "$RUN"
     # Settings (constant/, system/) always come from the repo case, so later decisions

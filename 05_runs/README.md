@@ -603,3 +603,27 @@ Because `maxp` was carried over unchanged by the cut, the final save of cycle 1 
 - **Kept snapshot of `prop1` at 66.4 µs:** `$WORK/ozone_detonation/runs/prop1/snapshot_6.6e-05/` (94 MB). It holds `processor*/6.6e-05` (all fields, 96 pieces; 3360 files, checked equal to the source), `constant/`, `system/`, `.decomposed_ok`, the solver log, and the reconstructed `6.6e-05/` (maxp, p, T, cellLevel, cell centres). To restart from it: copy the folder to `$SCRATCH/ozone_detonation/prop1` and resubmit `smoke.slurm` with `RUN_NAME=prop1` and a later `END_TIME`.
 - **Kept snapshot of `prop1` at 200 µs:** `$WORK/ozone_detonation/runs/prop1/snapshot_0.0002/` (95 MB; 3360 processor files, count checked equal to the source by `analyze.slurm` `KEEP_SNAPSHOT=1`). Same contents as above, plus all four solver logs. Analysis: `$WORK/ozone_detonation/runs/prop1/analysis_0.0002/`.
 - Script output: `$SCRATCH/ozone_detonation/logs/<name>_<jobid>.log` (older jobs: `~/ozone_detonation/05_runs/`; not in git)
+
+## Run `jk2020`: paper initialization (Johnson & Kercher 2020, Sec. 5.4), plots every 0.1 m
+Case `03_case/jk2020_driver_of8` (driver + primer + two hot circles at x = 0.019 m, gas at rest; initialized by
+job 3776826). Written 2026-11-30, not yet run.
+
+- **Run:** `jk2020_run.slurm` (skx-dev, 2 nodes, 96 ranks, 2 h) calls `smoke.slurm` with `RUN_NAME=jk2020`,
+  `INIT=$SCRATCH/ozone_detonation/jk2020_init`, `CASE_SRC=03_case/jk2020_driver_of8`, saves every 1 µs, stops at
+  `SW_LIMIT 0.475`. Resubmit the same command until the front reaches 0.475 m (about 4 jobs, about 14-16 SU).
+  `smoke.slurm` now takes `INIT` and `CASE_SRC` as variables; their defaults are the old fixed values, so the
+  ZND runs are unchanged.
+- **Plots every 0.1 m:** `milestones.slurm` (skx-dev, 1 core, ≤ 1 h, ≤ 1 SU), submitted after any run job. From
+  the solver logs it finds when the leading shock passed 0.1, 0.2, 0.3, 0.4 m (and the final stop, "end"),
+  takes the first 1 µs save after each crossing, reconstructs it, and runs `analyze_prop.py` with `T_MAX` = that
+  save. Output per milestone in `$WORK/ozone_detonation/runs/jk2020/milestones/x<label>m/`:
+  `fields_final.png` (maxp soot foil, p, T), `fields_species.png` (Ux + 9 mass fractions), `shock_speed.png`
+  (up to that time), `maxp_zoom.png`, `maxp_spectra.png`, `prop_summary.json`, and `paraview/` (reconstructed
+  save + `case.foam`, about 80 MB, opens directly in ParaView after download). Done milestones are skipped.
+  maxp is a running maximum, so each soot foil shows the whole record from x = 0 to that milestone.
+- **`analyze_prop.py` additions** (off unless used): `T_MAX` drops log entries after that time;
+  `fields_species.png` is made only when `U` and the 9 species are in the time folder.
+- **Tested on the laptop (2026-11-30):** `analyze_prop.py` with `T_MAX=3.5e-4` on cycle-1 data: shock history
+  cut at 350 µs, all PNGs written, species figure laid out. The save-selection step of `milestones.slurm`, run on the
+  cycle-1 logs: picks the first save after each crossing (e.g. 0.2 m crossed at 275.8 µs → save 300 µs in the
+  sparse test set) and adds "end" at 441 µs.

@@ -61,3 +61,4 @@ see `../CHANGES.md` #14.
   `solverType = Euler`, no errors; p max 550 000 → 549 946 Pa and T max 3500 → 3499.6 K after 2.6 ns (the driver
   starts to expand, as expected). Initialized case: `$SCRATCH/ozone_detonation/jk2020_init`; copy of `0/` + logs:
   `$WORK/ozone_detonation/jk2020_init_3776826`.
+- Next: propagation run `05_runs/jk2020_run.slurm` with plots every 0.1 m from `05_runs/milestones.slurm`; see `05_runs/README.md`, "Run jk2020".
