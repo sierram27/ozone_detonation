@@ -43,7 +43,7 @@ see `../CHANGES.md` #14.
 
 ## Status
 - 2026-11-30: case files written on the laptop. Not yet meshed or run.
-- Init job written, not yet run: `../jk2020_init.slurm` (skx-dev, 1 core, 15 min limit, < 0.3 SU):
+- Init job: `../jk2020_init.slurm` (skx-dev, 1 core, 15 min limit, < 0.3 SU):
   blockMesh → setFields → `../verify_jk2020.py` → 2 serial solver steps → copy of `0/` + logs to
   `$WORK/ozone_detonation/jk2020_init_<jobid>`. The run case is `$SCRATCH/ozone_detonation/jk2020_init`.
 - `verify_jk2020.py` computes each cell's region from the exact uniform-grid cell centres and requires every
@@ -54,3 +54,10 @@ see `../CHANGES.md` #14.
   `rsync -av --exclude .git --exclude local_data ~/Documents/Research/repos/ozone_detonation/ stampede3:ozone_detonation/`
 - Submit:
   `cd $SCRATCH/ozone_detonation/logs && sbatch ~/ozone_detonation/03_case/jk2020_init.slurm`
+- **Init job 3776826 (2026-11-30, skx-dev, 1 core, 2 min 43 s): all checks passed.** `checkMesh`: 120 000 cells, Mesh OK.
+  setFields applied the 2 boxes and both cylinders (p1 = (0.019 0.015) and (0.019 0.044), r = 0.0025). Per-cell check:
+  fresh 114 000, primer 2 240, driver box 3 600, circles 80 + 80 cells; every field equals its region value in every
+  cell (0 mismatches); max |ΣY − 1| = 6e-13; U = 0. Two serial solver steps: 9 species / 27 reactions read,
+  `solverType = Euler`, no errors; p max 550 000 → 549 946 Pa and T max 3500 → 3499.6 K after 2.6 ns (the driver
+  starts to expand, as expected). Initialized case: `$SCRATCH/ozone_detonation/jk2020_init`; copy of `0/` + logs:
+  `$WORK/ozone_detonation/jk2020_init_3776826`.
