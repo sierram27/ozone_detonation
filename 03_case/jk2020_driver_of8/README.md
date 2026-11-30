@@ -43,4 +43,12 @@ see `../CHANGES.md` #14.
 
 ## Status
 - 2026-11-30: case files written on the laptop. Not yet meshed or run.
-- Next: `init.slurm` (blockMesh + setFields + checks of each region) on `skx-dev`, 1 core, < 10 min.
+- Init job written, not yet run: `../jk2020_init.slurm` (skx-dev, 1 core, 15 min limit, < 0.3 SU):
+  blockMesh → setFields → `../verify_jk2020.py` → 2 serial solver steps → copy of `0/` + logs to
+  `$WORK/ozone_detonation/jk2020_init_<jobid>`. The run case is `$SCRATCH/ozone_detonation/jk2020_init`.
+- `verify_jk2020.py` computes each cell's region from the exact uniform-grid cell centres and requires every
+  field to equal its region value in every cell, ΣY = 1, U = 0, and both circles at the same x
+  (expected cells: fresh 114 000, primer 2 240, driver box 3 600, each circle 80). Tested on the laptop with
+  synthetic fields: passes, and a single wrong cell makes it fail.
+- Submit (after `git pull` in `~/ozone_detonation` on Stampede3):
+  `cd $SCRATCH/ozone_detonation/logs && sbatch ~/ozone_detonation/03_case/jk2020_init.slurm`
