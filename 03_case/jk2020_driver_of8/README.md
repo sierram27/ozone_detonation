@@ -61,4 +61,9 @@ see `../CHANGES.md` #14.
   `solverType = Euler`, no errors; p max 550 000 → 549 946 Pa and T max 3500 → 3499.6 K after 2.6 ns (the driver
   starts to expand, as expected). Initialized case: `$SCRATCH/ozone_detonation/jk2020_init`; copy of `0/` + logs:
   `$WORK/ozone_detonation/jk2020_init_3776826`.
+- **Complete, ready-to-run copy (2026-12-01):** `$WORK/ozone_detonation/jk2020_init_case/` = `0/`, `constant/` (with
+  `polyMesh`), `system/`, `case.foam`; 44 files, 17 MB, md5-checked against `$SCRATCH/.../jk2020_init` (the older
+  `jk2020_init_3776826` has `0/` but no mesh). A new run from the circle start (e.g. after a `$SCRATCH` purge):
+  `sbatch --export=ALL,RUN_NAME=<new>,INIT=$WORK/ozone_detonation/jk2020_init_case ~/ozone_detonation/05_runs/jk2020_run.slurm`.
+  `jk2020_init.slurm` can also rebuild it (2 min, 1 core).
 - Next: propagation run `05_runs/jk2020_run.slurm` with plots every 0.1 m from `05_runs/milestones.slurm`; see `05_runs/README.md`, "Run jk2020".

@@ -21,9 +21,11 @@
 # = about 6-7 h = 4 jobs. Cost: 2 nodes x 2 h = 4 SU per job, about 14-16 SU in total.
 #
 # The work is done by smoke.slurm (setup/restart, solver with time guard, log summary, logs copied to $WORK).
-# This file only fixes the settings for this run:
-export RUN_NAME=jk2020                                        # run folder $SCRATCH/ozone_detonation/jk2020
-export INIT=$SCRATCH/ozone_detonation/jk2020_init             # from 03_case/jk2020_init.slurm (job 3776826)
+# This file only fixes the settings for this run (RUN_NAME and INIT can be given with sbatch --export, e.g. a new
+# run from the saved circle start: --export=ALL,RUN_NAME=jk2020b,INIT=$WORK/ozone_detonation/jk2020_init_case):
+export RUN_NAME=${RUN_NAME:-jk2020}                           # run folder $SCRATCH/ozone_detonation/jk2020
+export INIT=${INIT:-$SCRATCH/ozone_detonation/jk2020_init}    # from 03_case/jk2020_init.slurm (job 3776826);
+                                       # kept copy: $WORK/ozone_detonation/jk2020_init_case
 export CASE_SRC=$HOME/ozone_detonation/03_case/jk2020_driver_of8
 export END_TIME=4e-4      # backstop only; the shock-position stop should end the run near 290 us
 export WRITE_INT=1e-6     # save every 1 us (restart points and milestone choice)
