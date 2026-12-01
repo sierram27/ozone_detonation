@@ -5,6 +5,7 @@
 #   rsync -a stampede3:'$WORK'/ozone_detonation/runs/jk2020/milestones/x0.100m/paraview/ local_data/jk2020_x0.100m/
 # Open:  paraview -s ~/Documents/Research/repos/ozone_detonation/05_runs/paraview_milestone.py
 #   another milestone:  MILESTONE=0.200 paraview -s ...      PNG:  SAVE=foil.png FIELD=T pvbatch <this file>
+# The zoom is fitted to the window size when the script runs; after resizing the window, press Reset Camera.
 import os
 from paraview.simple import *
 
@@ -69,16 +70,27 @@ x = float(MS)
 t = Show(Text(registrationName="label", Text=f"jk2020 (Johnson & Kercher 2020 start), save t = {tlast*1e6:.0f} us;"
                                               f"  red line: milestone x = {x:.2f} m"), view)
 t.FontSize = 14; t.WindowLocation = "Upper Left Corner"
-dl = Show(Line(registrationName=f"x = {x:.2f} m", Point1=[x, -0.004, 0.5], Point2=[x, 0.064, 0.5]), view)
+dl = Show(Line(registrationName=f"x = {x:.2f} m", Point1=[x, -0.004, 0.02], Point2=[x, 0.064, 0.02]), view)
 dl.AmbientColor = dl.DiffuseColor = [0.9, 0.1, 0.1]; dl.LineWidth = 2
 view.OrientationAxesVisibility = 0
 view.CameraParallelProjection = 1
 view.AxesGrid.Visibility = 1; view.AxesGrid.XTitle = "x (m)"; view.AxesGrid.YTitle = "y (m)"
-view.CameraPosition = [0.25, 0.03, 1.0]; view.CameraFocalPoint = [0.25, 0.03, 0.0]; view.CameraViewUp = [0, 1, 0]
-view.CameraParallelScale = 0.08
 SetActiveSource(r)                                         # so the toolbar drop-down acts on the data
+SetActiveView(view)
+Render(view)                                               # first draw (the GUI resets the camera on it), then set the zoom
+
+
+def fit(view, xc=0.25, half_w=0.27, half_h=0.045):
+    # zoom so the whole channel fits the window, whatever its shape (ParallelScale = half the visible height)
+    w, h = view.ViewSize
+    view.CameraPosition = [xc, 0.03, 1.0]; view.CameraFocalPoint = [xc, 0.03, 0.0]; view.CameraViewUp = [0, 1, 0]
+    view.CameraParallelScale = max(half_h, half_w * h / max(w, 1))
+
+
 if os.environ.get("SAVE"):
     view.ViewSize = [2400, 700]
+fit(view)
+if os.environ.get("SAVE"):
     SaveScreenshot(os.environ["SAVE"], view, ImageResolution=[2400, 700])
 else:
     Render(view)

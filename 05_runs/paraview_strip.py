@@ -71,17 +71,20 @@ t = Show(Text(registrationName="label", Text="lab x:  prop1 at 260 us to 0.30 m 
                                               "  recycle at 0.474 m, front at 0.775 m.  Red lines: 0.30 m and 0.474 m"), view)
 t.FontSize = 14; t.WindowLocation = "Upper Left Corner"
 for x, name in ((0.30, "0.30 m: prop1 | cycle 1 data"), (0.474, "0.474 m: recycle (front at the cut)")):
-    ln = Line(registrationName=name, Point1=[x, -0.004, 0.5], Point2=[x, 0.064, 0.5])
+    ln = Line(registrationName=name, Point1=[x, -0.004, 0.02], Point2=[x, 0.064, 0.02])
     dl = Show(ln, view); dl.AmbientColor = dl.DiffuseColor = [0.9, 0.1, 0.1]; dl.LineWidth = 2
 view.OrientationAxesVisibility = 0
 view.CameraParallelProjection = 1
 view.AxesGrid.Visibility = 1
 view.AxesGrid.XTitle = "x (m), lab"; view.AxesGrid.YTitle = "y (m)"
-view.CameraPosition = [0.40, 0.03, 1.0]; view.CameraFocalPoint = [0.40, 0.03, 0.0]; view.CameraViewUp = [0, 1, 0]
-view.CameraParallelScale = 0.12
 SetActiveSource(strip)                                     # so the toolbar drop-down acts on the strip
+Render(view)                                               # first draw (the GUI resets the camera on it), then set the zoom
 if os.environ.get("SAVE"):
-    view.ViewSize = [2400, 700]; view.CameraParallelScale = 0.125
+    view.ViewSize = [2400, 700]
+w, h = view.ViewSize                                       # zoom so 0 - 0.8 m fits the window, whatever its shape
+view.CameraPosition = [0.40, 0.03, 1.0]; view.CameraFocalPoint = [0.40, 0.03, 0.0]; view.CameraViewUp = [0, 1, 0]
+view.CameraParallelScale = max(0.045, 0.43 * h / max(w, 1))
+if os.environ.get("SAVE"):
     SaveScreenshot(os.environ["SAVE"], view, ImageResolution=[2400, 700])
 else:
     Render(view)
