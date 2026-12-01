@@ -4,7 +4,8 @@
 #   pv jk2020 0.1             local_data/jk2020_x0.100m           (milestone; red line at the milestone x)
 #   pv prop1_cycle1           local_data/prop1_cycle1_0.000441    (a unique start of a folder name is enough)
 #   pv prop1_cycle1_cut 0.00026   a folder + the time to show (default: its latest save)
-#   pv ~/some/case/folder     any OpenFOAM case folder (reconstructed or decomposed)
+#   pv ~/some/case/folder     any OpenFOAM case folder (reconstructed or decomposed), any path
+#   pv some/file.vtu          a data file (.vtu, .vtk, case.foam)
 #   pv strip                  prop1 + cycle 1 strip, lab 0 - 0.8 m (05_runs/paraview_strip.py)
 #   LINES="0.3 0.474" pv ...  red marker lines at these x (m)
 # Opens on the soot foil (maxp); switch to T, p, U, species with the colour drop-down (05_runs/paraview_case.py).
@@ -16,7 +17,7 @@ REPO=$HOME/Documents/Research/repos/ozone_detonation
 LD=$REPO/local_data
 APP=/Applications/ParaView-6.2.1.app
 NAME=${1:-}; TIME=${2:-}
-[ -z "$NAME" ] && { sed -n '2,9p' $0; echo "folders in $LD:"; ls -d $LD/*/ | xargs -n1 basename; exit 1; }
+[ -z "$NAME" ] && { sed -n '2,10p' $0; echo "folders in $LD:"; ls -d $LD/*/ | xargs -n1 basename; exit 1; }
 
 ENVS=()
 if [ "$NAME" = strip ]; then
@@ -24,7 +25,7 @@ if [ "$NAME" = strip ]; then
 else
     PY=$REPO/05_runs/paraview_case.py
     CASE=""
-    if [ -d "$NAME" ]; then CASE=$NAME
+    if [ -e "$NAME" ]; then CASE=$NAME                 # a folder or a file (case.foam, .vtu, .vtk)
     elif [ -n "$TIME" ] && [ -d "$LD/${NAME}_$TIME" ]; then CASE=$LD/${NAME}_$TIME; TIME=""
     elif [ -n "$TIME" ] && [ -d "$LD/${NAME}_x$(printf %.3f $TIME)m" ]; then CASE=$LD/${NAME}_x$(printf %.3f $TIME)m; TIME=""
     elif [ -d "$LD/$NAME" ]; then CASE=$LD/$NAME

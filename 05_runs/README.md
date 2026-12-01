@@ -634,7 +634,10 @@ ParaView data is in `local_data/jk2020_x0.100m/` (89 MB, not in git); open it wi
 any field (T, p, U, 9 species) from the colour drop-down, with preset colour maps; the camera fits the whole domain.
 - `pv prop1 0.00026`: folder `prop1_0.00026`. `pv jk2020 0.1`: milestone `jk2020_x0.100m`, red line at 0.1 m.
 - `pv prop1_cycle1`: a unique start of a folder name is enough; decomposed cases work too.
-- `pv <folder> <time>`: a chosen save (default: the latest). `pv /any/case/folder`, `LINES="0.3 0.474" pv ...` for red lines.
+- `pv <folder> <time>`: a chosen save (default: the latest). `LINES="0.3 0.474" pv ...` for red lines.
+- `pv <any path>`: a case folder anywhere (tab completion works), or a file: `case.foam`, `.vtu`, `.vtk`. ParaView
+  reads an OpenFOAM folder through its `case.foam`, an empty marker file (created if missing); the data is in the
+  time folders, `constant/polyMesh` and, for decomposed cases, `processor*/`.
 - `pv strip`: the prop1 + cycle 1 strip, lab 0–0.8 m (`paraview_strip.py`). `pv` alone lists the folders.
 
 ParaView 6.2.1 on this Mac does not redraw its window after loading at startup (grey view, empty Pipeline Browser,

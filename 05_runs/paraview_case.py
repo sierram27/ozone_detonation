@@ -1,8 +1,9 @@
-# ParaView script: any OpenFOAM result folder (reconstructed or decomposed), all fields.
+# ParaView script: any OpenFOAM result folder (reconstructed or decomposed) or data file (.vtu, .vtk, case.foam),
+# all fields.
 # Opens on the soot foil (maxp, inverted grey, log scale); SWITCH FIELDS with the colour drop-down in the toolbar:
 # T, p, U and the 9 species, each with its colour map, range and legend set here.
 # Normally started by 05_runs/open_paraview.sh (alias pv), which sets:
-#   CASE   folder with the case (case.foam is created if missing)
+#   CASE   folder with the case (case.foam is created if missing), or a data file
 #   TIME   time to show (default: the latest; the nearest saved time is used)
 #   LINES  x positions (m) of red marker lines, e.g. "0.30 0.474"; for jk2020_x<x>m folders the milestone x
 # PNG:  CASE=<folder> SAVE=foil.png FIELD=T pvbatch <this file>
@@ -10,10 +11,16 @@ import os, re
 from paraview.simple import *
 
 CASE = os.path.abspath(os.path.expanduser(os.environ["CASE"]))
+DATAFILE = None                                     # a .vtu/.vtk/... file instead of an OpenFOAM case folder
+if os.path.isfile(CASE):
+    if CASE.endswith(".foam"):
+        CASE = os.path.dirname(CASE)
+    else:
+        DATAFILE = CASE
 FOAM = os.path.join(CASE, "case.foam")
-if not os.path.exists(FOAM):
+if DATAFILE is None and not os.path.exists(FOAM):
     open(FOAM, "w").close()
-decomposed = os.path.isdir(os.path.join(CASE, "processor0")) and not any(
+decomposed = DATAFILE is None and os.path.isdir(os.path.join(CASE, "processor0")) and not any(
     re.fullmatch(r"[0-9.e+-]+", d) and d != "0" for d in os.listdir(CASE))
 LINES = os.environ.get("LINES", "")
 m = re.search(r"_x([0-9.]+)m$", CASE)
@@ -27,12 +34,16 @@ TITLES = {"maxp": "Peak pressure maxp (Pa)", "T": "Temperature T (K)", "p": "Pre
 RANGES = {"maxp": (1.5e5, 2.46e5), "T": (298.0, 3000.0)}   # same as the other soot foils
 
 name = os.path.basename(CASE)
-r = OpenFOAMReader(registrationName=name, FileName=FOAM)
-if decomposed:
-    r.CaseType = "Decomposed Case"
-r.MeshRegions = ["internalMesh"]
+if DATAFILE:
+    r = OpenDataFile(DATAFILE)
+    RenameSource(name, r)
+else:
+    r = OpenFOAMReader(registrationName=name, FileName=FOAM)
+    if decomposed:
+        r.CaseType = "Decomposed Case"
+    r.MeshRegions = ["internalMesh"]
 r.UpdatePipelineInformation()
-tv = r.TimestepValues                                       # a list, or a single number when there is one save
+tv = r.TimestepValues if hasattr(r, "TimestepValues") else []                                      # a list, or a single number when there is one save
 times = [float(v) for v in tv] if hasattr(tv, "__len__") else [float(tv)]
 times = times or [0.0]
 want = float(os.environ["TIME"]) if os.environ.get("TIME") else max(times)
@@ -89,7 +100,7 @@ if FIELD:
         lut.RescaleTransferFunction(*RANGES[FIELD])       # ColorBy can reset the range
     GetScalarBar(lut, view).Visibility = 1
 
-txt = f"{name}, t = {t*1e6:.1f} us" + ("  (decomposed)" if decomposed else "")
+txt = name if DATAFILE else f"{name}, t = {t*1e6:.1f} us" + ("  (decomposed)" if decomposed else "")
 if lines:
     txt += ";  red lines: " + ", ".join(f"x = {v:g} m" for v in lines)
 lab = Show(Text(registrationName="label", Text=txt), view)
