@@ -690,9 +690,14 @@ sbatch --export=ALL,RUN_NAME=prop1 ~/ozone_detonation/05_runs/to_vtk.slurm
 
 **12.2 Download and unpack**
 
+Since 2026-12-01 `local_data/` holds OpenFOAM case folders (`<run>_<time>/` with `case.foam`, opened with `pv`, see
+`05_runs/README.md`); VTK files are kept apart in `local_data/vtk/`. The OpenFOAM save is the more complete copy
+(full precision, restartable); use VTK only when you need a single file.
+
 **[Mac]**
 ```bash
-cd ~/Documents/Research/repos/ozone_detonation/local_data
+mkdir -p ~/Documents/Research/repos/ozone_detonation/local_data/vtk
+cd ~/Documents/Research/repos/ozone_detonation/local_data/vtk     # VTK files live in local_data/vtk/ (since 2026-12-01)
 scp stampede3:/work2/12029/smartinez627/stampede3/ozone_detonation/runs/prop1/prop1_vtk_<time>.tar.gz .
 mkdir -p prop1_vtk_<time> && tar xzf prop1_vtk_<time>.tar.gz -C prop1_vtk_<time>
 ls prop1_vtk_<time>/VTK
@@ -704,7 +709,7 @@ ls prop1_vtk_<time>/VTK
 
 **[Mac]**
 ```bash
-VTK_FILE=$HOME/Documents/Research/repos/ozone_detonation/local_data/prop1_vtk_<time>/VTK/<name>.vtk \
+VTK_FILE=$HOME/Documents/Research/repos/ozone_detonation/local_data/vtk/prop1_vtk_<time>/VTK/<name>.vtk \
   /Applications/ParaView-6.2.1.app/Contents/MacOS/paraview \
   --script=$HOME/Documents/Research/repos/ozone_detonation/05_runs/paraview_maxp.py &
 ```

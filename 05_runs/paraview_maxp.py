@@ -3,7 +3,7 @@
 # dark lines are the triple-point tracks of the detonation cells.
 #
 # Usage (Mac terminal; VTK_FILE = the big .vtk file directly inside the VTK/ folder):
-#   VTK_FILE=$HOME/Documents/Research/repos/ozone_detonation/local_data/prop1_vtk_0.0002/VTK/prop1_34863.vtk \
+#   VTK_FILE=$HOME/Documents/Research/repos/ozone_detonation/local_data/vtk/prop1_vtk_0.0002/VTK/prop1_34863.vtk \
 #     /Applications/ParaView-6.2.1.app/Contents/MacOS/paraview --script=$HOME/Documents/Research/repos/ozone_detonation/05_runs/paraview_maxp.py
 #
 # Do not use "open -a ParaView file.vtk": ParaView 6.2.1 does not load files passed that way

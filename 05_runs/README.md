@@ -640,6 +640,12 @@ any field (T, p, U, 9 species) from the colour drop-down, with preset colour map
   time folders, `constant/polyMesh` and, for decomposed cases, `processor*/`.
 - `pv strip`: the prop1 + cycle 1 strip, lab 0–0.8 m (`paraview_strip.py`). `pv` alone lists the folders.
 
+**`local_data/` layout (Mac, not in git), since 2026-12-01:** one OpenFOAM case folder per save, `<run>_<time>/`
+(`<time>/`, `constant/`, `system/`, `case.foam`), e.g. `prop1_0.0002`, `prop1_0.00026`; milestones as
+`jk2020_x<x>m/`. VTK files only in `local_data/vtk/`. Combined domains (the 0–0.8 m strip) are made from the case
+folders, never stored as data. `prop1_0.0002` (200 µs) was copied from `$SCRATCH` on 2026-12-01, md5-checked, and also
+put in `$WORK/ozone_detonation/runs/prop1/0.0002`.
+
 ParaView 6.2.1 on this Mac does not redraw its window after loading at startup (grey view, empty Pipeline Browser,
 although the data is loaded) until the window is resized. `open_paraview.sh` waits until the data is loaded and resizes
 the window by 1 pixel and back. This needs Accessibility permission for the app it is run from (System Settings →
