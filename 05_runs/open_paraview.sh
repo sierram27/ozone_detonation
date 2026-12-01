@@ -1,23 +1,49 @@
 #!/bin/zsh
-# Open one of our ParaView views on the Mac, with no manual step.
-#   05_runs/open_paraview.sh                  -> paraview_milestone.py, milestone 0.100
-#   05_runs/open_paraview.sh milestone 0.200  -> paraview_milestone.py, milestone 0.200
-#   05_runs/open_paraview.sh strip            -> paraview_strip.py (prop1 + cycle 1, lab 0 - 0.8 m)
-# Why: ParaView 6.2.1 on this Mac loads the data at startup but does not redraw its window until the window is
-# resized (it stays grey with an empty Pipeline Browser). This script waits until the data is loaded and then
-# changes the window size by 1 pixel and back, which makes it draw.
-# Needs once: System Settings > Privacy & Security > Accessibility > switch on the app you run this from
-# (Terminal or Visual Studio Code). Without it the window opens but you have to resize it yourself.
+# Open results in ParaView on the Mac, with no manual step (alias:  pv).
+#   pv prop1 0.00026          local_data/prop1_0.00026            (name + time)
+#   pv jk2020 0.1             local_data/jk2020_x0.100m           (milestone; red line at the milestone x)
+#   pv prop1_cycle1           local_data/prop1_cycle1_0.000441    (a unique start of a folder name is enough)
+#   pv prop1_cycle1_cut 0.00026   a folder + the time to show (default: its latest save)
+#   pv ~/some/case/folder     any OpenFOAM case folder (reconstructed or decomposed)
+#   pv strip                  prop1 + cycle 1 strip, lab 0 - 0.8 m (05_runs/paraview_strip.py)
+#   LINES="0.3 0.474" pv ...  red marker lines at these x (m)
+# Opens on the soot foil (maxp); switch to T, p, U, species with the colour drop-down (05_runs/paraview_case.py).
+# Why the resize at the end: ParaView 6.2.1 on this Mac loads the data at startup but does not redraw its window
+# until it is resized. This script waits until the data is loaded, then changes the window size by 1 pixel and back.
+# Needs once: System Settings > Privacy & Security > Accessibility > the app you run it from (VS Code / Terminal).
 set -u
-VIEW=${1:-milestone}
-MS=${2:-0.100}
 REPO=$HOME/Documents/Research/repos/ozone_detonation
-PY=$REPO/05_runs/paraview_$VIEW.py
-[ -f "$PY" ] || { echo "no such view: $PY"; exit 1; }
+LD=$REPO/local_data
 APP=/Applications/ParaView-6.2.1.app
+NAME=${1:-}; TIME=${2:-}
+[ -z "$NAME" ] && { sed -n '2,9p' $0; echo "folders in $LD:"; ls -d $LD/*/ | xargs -n1 basename; exit 1; }
+
+ENVS=()
+if [ "$NAME" = strip ]; then
+    PY=$REPO/05_runs/paraview_strip.py
+else
+    PY=$REPO/05_runs/paraview_case.py
+    CASE=""
+    if [ -d "$NAME" ]; then CASE=$NAME
+    elif [ -n "$TIME" ] && [ -d "$LD/${NAME}_$TIME" ]; then CASE=$LD/${NAME}_$TIME; TIME=""
+    elif [ -n "$TIME" ] && [ -d "$LD/${NAME}_x$(printf %.3f $TIME)m" ]; then CASE=$LD/${NAME}_x$(printf %.3f $TIME)m; TIME=""
+    elif [ -d "$LD/$NAME" ]; then CASE=$LD/$NAME
+    else
+        m=( $LD/${NAME}*(N/) )
+        if [ ${#m} -eq 1 ]; then CASE=${m[1]}
+        elif [ ${#m} -eq 0 ]; then echo "no result folder for '$NAME' in $LD:"; ls -d $LD/*/ | xargs -n1 basename; exit 1
+        else echo "'$NAME' matches several folders, say which one:"; for f in $m; do basename $f; done; exit 1
+        fi
+    fi
+    CASE=${CASE:A}
+    ENVS+=(--env "CASE=$CASE")
+    [ -n "$TIME" ] && ENVS+=(--env "TIME=$TIME")
+    echo "case: $CASE${TIME:+   time: $TIME}"
+fi
+[ -n "${LINES:-}" ] && ENVS+=(--env "LINES=$LINES")
 
 before=$(pgrep -f "$APP/Contents/MacOS/paraview" | tr '\n' ' ')
-open -n -a "$APP" --env MILESTONE="$MS" --args --script="$PY"
+open -n -a "$APP" "${ENVS[@]}" --args --script="$PY"
 pid=""
 for i in {1..30}; do                                   # find the new ParaView process
     for p in $(pgrep -f "$APP/Contents/MacOS/paraview"); do [[ " $before " == *" $p "* ]] || pid=$p; done
@@ -26,7 +52,7 @@ done
 [ -n "$pid" ] || { echo "ParaView did not start"; exit 1; }
 echo "ParaView started (pid $pid), loading ..."
 last=0; still=0                                        # loaded = memory has stopped growing for 3 s
-for i in {1..120}; do
+for i in {1..180}; do
     sleep 1
     rss=$(ps -o rss= -p $pid 2>/dev/null | tr -d ' '); [ -z "$rss" ] && { echo "ParaView exited"; exit 1; }
     if [ $i -gt 5 ] && [ $(( rss - last )) -lt 5000 ]; then still=$((still + 1)); else still=0; fi

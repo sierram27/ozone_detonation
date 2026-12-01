@@ -627,13 +627,20 @@ job 3776826). Written 2026-11-30, first job run 2026-11-30.
 
 **Milestone x = 0.1 m (job 3781064, 2026-12-01, 1 core, about 1 SU): done.** The front crossed 0.1 m at 59.0 µs.
 The milestone uses save 60 µs, with the front at 0.1016 m and 157k cells. Plots are in `results/jk2020_x0.100m/`. The
-ParaView data is in `local_data/jk2020_x0.100m/` (89 MB, not in git); open it with `paraview_milestone.py`
-(colour drop-down to switch fields, red line at the milestone x). Open it with
-`05_runs/open_paraview.sh` (`open_paraview.sh milestone 0.200` for later milestones, `open_paraview.sh strip` for
-the prop1 strip). ParaView 6.2.1 on this Mac does not redraw its window after loading at startup (grey view, empty
-Pipeline Browser, although the data is loaded) until the window is resized. The launcher waits until the data is
-loaded and resizes the window by 1 pixel and back. This needs Accessibility permission for the app it is run from
-(System Settings → Privacy & Security → Accessibility: Visual Studio Code / Terminal), switched on 2026-12-01.
+ParaView data is in `local_data/jk2020_x0.100m/` (89 MB, not in git); open it with `pv jk2020 0.1`.
+
+**Opening results in ParaView (`pv`, Mac).** `pv` is an alias in `~/.zshrc` (not in the repo) for
+`05_runs/open_paraview.sh`. It opens any result folder in `local_data/` with `paraview_case.py`: soot foil first, then
+any field (T, p, U, 9 species) from the colour drop-down, with preset colour maps; the camera fits the whole domain.
+- `pv prop1 0.00026`: folder `prop1_0.00026`. `pv jk2020 0.1`: milestone `jk2020_x0.100m`, red line at 0.1 m.
+- `pv prop1_cycle1`: a unique start of a folder name is enough; decomposed cases work too.
+- `pv <folder> <time>`: a chosen save (default: the latest). `pv /any/case/folder`, `LINES="0.3 0.474" pv ...` for red lines.
+- `pv strip`: the prop1 + cycle 1 strip, lab 0–0.8 m (`paraview_strip.py`). `pv` alone lists the folders.
+
+ParaView 6.2.1 on this Mac does not redraw its window after loading at startup (grey view, empty Pipeline Browser,
+although the data is loaded) until the window is resized. `open_paraview.sh` waits until the data is loaded and resizes
+the window by 1 pixel and back. This needs Accessibility permission for the app it is run from (System Settings →
+Privacy & Security → Accessibility: Visual Studio Code / Terminal), switched on 2026-12-01.
 - Speed: linear fit 25–60 µs = 1415 m/s (−12 % vs D_CJ). In 2 µs windows it swings between about 1280 and 1680
   m/s with a period of about 25 µs. It decays through each cell and jumps when triple points collide. This is a cell
   cycle, but with a mean still below D_CJ.
