@@ -6,7 +6,9 @@
 # are separate objects, so they stay on whatever field is shown. For U, the drop-down next to it picks
 # Magnitude / X / Y.
 #   maxp is a history and continuous across 0.30 m; the other fields are snapshots of two different times.
-# Open (Mac Terminal):  paraview -s ~/Documents/Research/repos/ozone_detonation/05_runs/paraview_strip.py
+# Open (Mac Terminal):
+#   open -n -a /Applications/ParaView-6.2.1.app --args --script=$HOME/Documents/Research/repos/ozone_detonation/05_runs/paraview_strip.py
+#   THEN RESIZE THE WINDOW ONCE (drag a corner): on this Mac the window does not redraw after loading at startup.
 # PNG of the soot foil:  SAVE=foil.png /Applications/ParaView-6.2.1.app/Contents/bin/pvbatch <this file>
 #   (FIELD=T etc. picks another field for the PNG)
 import os

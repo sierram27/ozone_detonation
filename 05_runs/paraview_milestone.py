@@ -3,8 +3,12 @@
 # T, p, U, and the 9 species; each has its colour map, range and legend set here. Red line = the milestone x.
 # Download a milestone first (Mac Terminal, from the repo):
 #   rsync -a stampede3:'$WORK'/ozone_detonation/runs/jk2020/milestones/x0.100m/paraview/ local_data/jk2020_x0.100m/
-# Open:  paraview -s ~/Documents/Research/repos/ozone_detonation/05_runs/paraview_milestone.py
-#   another milestone:  MILESTONE=0.200 paraview -s ...      PNG:  SAVE=foil.png FIELD=T pvbatch <this file>
+# Open (Mac Terminal):
+#   open -n -a /Applications/ParaView-6.2.1.app --args --script=$HOME/Documents/Research/repos/ozone_detonation/05_runs/paraview_milestone.py
+#   THEN RESIZE THE WINDOW ONCE (drag a corner): on this Mac the window does not redraw after loading at startup
+#   and stays grey/empty until it is resized.
+#   another milestone:  add  --env MILESTONE=0.200  after  open -n  (macOS open passes it to ParaView)
+# PNG:  SAVE=foil.png FIELD=T pvbatch <this file>
 # The zoom is fitted to the window size when the script runs; after resizing the window, press Reset Camera.
 import os
 from paraview.simple import *
