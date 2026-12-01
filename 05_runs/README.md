@@ -633,6 +633,15 @@ job 3776826). Written 2026-11-30, first job run 2026-11-30.
 - Rate about 96 s of wall time per µs. Remaining 0.265 m at about 1.49 mm/µs = about 178 µs = 3 more jobs, total
   5 jobs, about 20 SU (as estimated after job 1).
 
+**Milestone x = 0.2 m (job 3781610, 2026-12-01, about 1 SU): done.** Front crossed 0.2 m at 126.6 µs; save 127 µs
+(front 0.2006 m, 157k cells). Plots in `results/jk2020_x0.200m/`; ParaView data in `local_data/jk2020_x0.200m/`
+(`pv jk2020 0.2`). The 0.1 m milestone was skipped (done earlier), as designed.
+- Speed: linear fit 25–127 µs = 1466 m/s (−9.3 % vs D_CJ). Cell cycle in 2 µs windows: jumps at about 54, 74, 92,
+  111 µs; the swing shrinks (1280–1680 m/s before 60 µs, about 1420–1600 m/s after 90 µs).
+- Soot foil: still the two large start-up cells across the channel, now very regular (y wavelength 30 mm = half
+  the height, x wavelength 58 mm). The ZND-started run had many smaller cells on the same mesh, so this pattern is
+  set by the two hot circles, not (yet) by the mixture. A likely reason for the speed deficit; not yet checked.
+
 **Milestone x = 0.1 m (job 3781064, 2026-12-01, 1 core, about 1 SU): done.** The front crossed 0.1 m at 59.0 µs.
 The milestone uses save 60 µs, with the front at 0.1016 m and 157k cells. Plots are in `results/jk2020_x0.100m/`. The
 ParaView data is in `local_data/jk2020_x0.100m/` (89 MB, not in git); open it with `pv jk2020 0.1`.
