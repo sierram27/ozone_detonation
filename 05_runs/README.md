@@ -633,11 +633,13 @@ job 3776826). Written 2026-11-30, first job run 2026-11-30.
 - Rate about 96 s of wall time per µs. Remaining 0.265 m at about 1.49 mm/µs = about 178 µs = 3 more jobs, total
   5 jobs, about 20 SU (as estimated after job 1).
 
-**Getting milestones onto the Mac (from 2026-12-01): only the OpenFOAM save**, no PNGs; view it with `pv`.
+**Getting milestones onto the Mac (from 2026-12-01): only the OpenFOAM save and `prop_summary.json`** (shock speed,
+cell sizes, cell counts; put inside the case folder), no PNGs; view the save with `pv`.
 `milestones.slurm` still makes its plots and `prop_summary.json` in `$WORK/.../milestones/x<x>m/` on Stampede3.
 ```bash
 cd ~/Documents/Research/repos/ozone_detonation
 rsync -a stampede3:'$WORK'/ozone_detonation/runs/jk2020/milestones/x0.300m/paraview/ local_data/jk2020_x0.300m/
+rsync -a stampede3:'$WORK'/ozone_detonation/runs/jk2020/milestones/x0.300m/prop_summary.json local_data/jk2020_x0.300m/
 pv jk2020 0.3
 ```
 (`results/jk2020_x0.100m/` and `results/jk2020_x0.200m/` hold the plots copied before this change.)
