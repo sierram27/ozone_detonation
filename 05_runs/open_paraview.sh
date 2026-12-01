@@ -62,9 +62,16 @@ done
 osascript <<EOF >/dev/null 2>&1 && echo "window redrawn" || echo "Could not resize the window automatically (allow Accessibility for this app, see the top of this file). Resize it by hand once."
 tell application "System Events" to tell (first process whose unix id is $pid)
     set frontmost to true
-    set s to size of window 1
-    set size of window 1 to {(item 1 of s) - 1, item 2 of s}
+    -- a harmless reader message (decomposed cases) opens "Output Messages" in front: close it
+    try
+        click (first button of window "Output Messages" whose subrole is "AXCloseButton")
+    end try
+    -- resize the MAIN window (title "ParaView 6.2.1"), not whichever window is in front
+    set w to (first window whose name starts with "ParaView")
+    perform action "AXRaise" of w
+    set s to size of w
+    set size of w to {(item 1 of s) - 1, item 2 of s}
     delay 0.3
-    set size of window 1 to s
+    set size of w to s
 end tell
 EOF

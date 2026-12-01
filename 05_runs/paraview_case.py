@@ -38,9 +38,10 @@ if DATAFILE:
     r = OpenDataFile(DATAFILE)
     RenameSource(name, r)
 else:
+    # For a decomposed case ParaView prints "case.foam contains no meshes" while the reader is created (it first
+    # looks for a mesh outside processor*/). Harmless; open_paraview.sh closes the Output Messages window it opens.
     r = OpenFOAMReader(registrationName=name, FileName=FOAM)
-    if decomposed:
-        r.CaseType = "Decomposed Case"
+    r.CaseType = "Decomposed Case" if decomposed else "Reconstructed Case"
     r.MeshRegions = ["internalMesh"]
 r.UpdatePipelineInformation()
 tv = r.TimestepValues if hasattr(r, "TimestepValues") else []                                      # a list, or a single number when there is one save
