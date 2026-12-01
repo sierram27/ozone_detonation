@@ -606,11 +606,28 @@ Because `maxp` was carried over unchanged by the cut, the final save of cycle 1 
 
 ## Run `jk2020`: paper initialization (Johnson & Kercher 2020, Sec. 5.4), plots every 0.1 m
 Case `03_case/jk2020_driver_of8` (driver + primer + two hot circles at x = 0.019 m, gas at rest; initialized by
-job 3776826). Written 2026-11-30, not yet run.
+job 3776826). Written 2026-11-30, first job run 2026-11-30.
+
+**Job 1, 3777032 (2026-11-30, 2 nodes, 2 h, 4 SU): software OK; front still speeding up, below D_CJ.**
+- The run stopped at the 2 h time guard (exit 124, as planned) after 10565 steps. It reached t = 64.66 µs, with the front at
+  x = 0.1083 m and saves from 0 to 64 µs. `FATAL/FPE/NaN lines: 0`, solverType Euler, 9 species / 27 reactions.
+  The mesh grew to about 154k cells with AMR. Max p = 2.49e5 Pa, max T = 2513 K.
+- Leading-shock position, from the solver log:
+
+  | t (µs) | 0 | 10 | 20 | 30 | 40 | 50 | 60 | 62.5 |
+  |---|---|---|---|---|---|---|---|---|
+  | x (m) | 0.0213 | 0.0303 | 0.0459 | 0.0572 | 0.0727 | 0.0867 | 0.1016 | 0.1052 |
+
+  Mean speeds: about 1430 m/s over 10–62.5 µs (0.88 D_CJ), about 1440 m/s over 40–62.5 µs, and about 1530 m/s
+  over the last 10 µs (0.95 D_CJ). Between about 3 and 5 µs the front stalls at 0.0236 m, then speeds up.
+  This is not yet physical validation: the speed is still rising, so we can't yet say whether it settles at
+  D_CJ. The 0.1 m milestone and later jobs will show it.
+- Cost update: about 101 s of wall time per µs of simulated time (estimate: 75–85). At about 1.5 mm/µs, the
+  remaining 0.367 m is about 250 µs, or 4 more jobs. Total: about 5 jobs, about 20 SU (estimate: 14–16).
 
 - **Run:** `jk2020_run.slurm` (skx-dev, 2 nodes, 96 ranks, 2 h) calls `smoke.slurm` with `RUN_NAME=jk2020`,
   `INIT=$SCRATCH/ozone_detonation/jk2020_init`, `CASE_SRC=03_case/jk2020_driver_of8`, saves every 1 µs, stops at
-  `SW_LIMIT 0.475`. Resubmit the same command until the front reaches 0.475 m (about 4 jobs, about 14-16 SU).
+  `SW_LIMIT 0.475`. Resubmit the same command until the front reaches 0.475 m (about 5 jobs, about 20 SU after job 1; first estimate 4 jobs, 14-16 SU).
   `smoke.slurm` now takes `INIT` and `CASE_SRC` as variables; their defaults are the old fixed values, so the
   ZND runs are unchanged.
 - **Plots every 0.1 m:** `milestones.slurm` (skx-dev, 1 core, ≤ 1 h, ≤ 1 SU), submitted after any run job. From
