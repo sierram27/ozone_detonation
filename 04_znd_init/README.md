@@ -190,6 +190,13 @@ End
 ### C5. Where the outputs are
 - Initialized case, ready to decompose: `$SCRATCH/ozone_detonation/init_case` (purged after 10 days)
 - Persistent copy: `$WORK/ozone_detonation/znd_init_3727629/` (`0/`, ZND CSV, plots, logs)
+  - **2026-12-01: its `0/H2O` was empty (0 bytes)**, so this copy could not start a run. Replaced with the good file
+    from `$SCRATCH/.../init_case/0/H2O` (identical to what `prop1` started from, `prop1/0/H2O`).
+- **Complete, ready-to-run copy (2026-12-01):** `$WORK/ozone_detonation/znd_init_case/` = `0/`, `constant/` (with
+  `polyMesh`), `system/`, `case.foam`; 50 files, 21 MB, md5-checked against `$SCRATCH/.../init_case`. A new run from
+  the ZND start: `INIT=$WORK/ozone_detonation/znd_init_case` for `smoke.slurm` (it takes `0/` and `constant/polyMesh`),
+  e.g. `sbatch --export=ALL,RUN_NAME=<new>,INIT=$WORK/ozone_detonation/znd_init_case ~/ozone_detonation/05_runs/smoke.slurm`.
+  `init.slurm` can also rebuild it from scratch.
 
 ---------------------------------------------------------------------------------------------
 ## Part D — Problems met and how they were solved
