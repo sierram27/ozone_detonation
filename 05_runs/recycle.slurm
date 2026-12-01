@@ -28,7 +28,8 @@
 #     (OpenFOAM 8 mapFields was tried first and was still searching cells after 15 min, job 3740579.)
 # Lab position = domain position + OFFSET. OFFSET adds up over cycles; it is written to
 # $SCRATCH/ozone_detonation/$NEW_RUN/recycle_info.txt (and to $WORK/ozone_detonation/runs/$NEW_RUN).
-# The source run is not changed, except that its latest save is reconstructed (as old_scripts/to_vtk.slurm did).
+# The source run is not changed, except that its latest save is reconstructed (needed for the cut).
+# MODE=cut also keeps the new start, ParaView-ready, in $WORK/ozone_detonation/runs/$NEW_RUN/start_<time>/ (step [6]).
 #
 # Usage (submit from $SCRATCH/ozone_detonation/logs):
 #   sbatch --export=ALL,SRC_RUN=prop1,NEW_RUN=prop1_cycle1 ~/ozone_detonation/05_runs/recycle.slurm      (MODE=cut)
@@ -180,14 +181,16 @@ if [ "$MODE" != average ]; then
         [ -f processor0/constant/polyMesh/$f ] || { echo "ERROR: decomposePar did not write $f for the processors"; exit 1; }
     done
     echo "   refinement data decomposed: processor0/constant/polyMesh has cellLevel pointLevel refinementHistory"
-    # VTK of the new run's start for ParaView (mesh from constant/polyMesh, fields at $T), to compare with
-    # the source save (e.g. prop1_vtk_0.00026.tar.gz): moved +SHIFT in x, the kept part must match exactly
+    # The new run's start as a ParaView-ready OpenFOAM case (mesh from constant/polyMesh, all fields at $T), to
+    # compare with the source save: moved +SHIFT in x, the kept part must match cell for cell. Opens with pv and is
+    # the NEW_CASE of compare_cut_paraview.py. (Until 2026-12-01 this step wrote a VTK file with foamToVTK.)
   if [ "$MODE" = cut ]; then
-    echo "== [6] VTK of the new start for ParaView"
-    foamToVTK -time "$T" -fields "(p T U maxp H2O OH)" > log.foamToVTK 2>&1 || { tail -20 log.foamToVTK; exit 1; }
-    mkdir -p "$WORK/ozone_detonation/runs/$NEW_RUN"
-    VTKTAR=$WORK/ozone_detonation/runs/$NEW_RUN/${NEW_RUN}_start_vtk_$T.tar.gz
-    tar czf "$VTKTAR" VTK && rm -rf VTK && ls -la "$VTKTAR" | awk '{ print "   " $5 " bytes: " $NF }'
+    START=$WORK/ozone_detonation/runs/$NEW_RUN/start_$T
+    echo "== [6] the new start as an OpenFOAM case for ParaView: $START"
+    rm -rf "$START"; mkdir -p "$START/$T" "$START/constant" "$START/system"
+    for f in $FIELDS; do cp "$T/$f" "$START/$T/" || exit 1; done
+    cp -r constant/polyMesh "$START/constant/" && cp system/controlDict "$START/system/" && touch "$START/case.foam" || exit 1
+    echo "   $(du -sh "$START" | cut -f1): $(ls "$START/$T" | tr '\n' ' ')"
   fi
 fi
 ls processor0/"$T" | tr '\n' ' ' | sed 's/^/   processor0\/'"$T"': /'; echo

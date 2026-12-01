@@ -11,6 +11,7 @@ from vtk.numpy_interface import dataset_adapter as dsa
 import numpy as np
 
 src_case, new_case, shift, out = sys.argv[1], sys.argv[2], float(sys.argv[3]), sys.argv[4]
+import os; os.makedirs(out, exist_ok=True)            # SaveScreenshot writes nothing if the folder is missing
 H = 0.06
 GAP = 0.012
 
