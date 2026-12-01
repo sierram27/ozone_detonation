@@ -1,6 +1,11 @@
 # ParaView script: the whole run length (lab x = 0 - 0.80 m) in one view, with the red marker lines.
 #   lab 0 - 0.30 m : prop1 at 260 us  /  0.30 - 0.80 m : prop1_cycle1 at 441.4 us, moved back +0.30 m
 #   red lines: 0.30 m (switch from prop1 data to cycle-1 data), 0.474 m (front at the recycle)
+# Built on the fly from the two OpenFOAM saves in local_data/ (no VTK file), with exactly the steps of the
+# retired old_scripts/export_strip_paraview.py: prop1 cut at x = 0.30 m keeping whole cells, cycle 1 moved +0.30 m,
+# the two appended into one dataset.
+#   local_data/prop1_0.00026          prop1, reconstructed, t = 260 us
+#   local_data/prop1_cycle1_0.000441  cycle 1, decomposed, t = 441.4 us
 # Opens on the soot foil (maxp). SWITCH FIELDS with the colour drop-down in the toolbar (where it says "maxp"):
 # T, p, U, and the 9 species. Every field has its colour map and range set here in advance, and the red lines
 # are separate objects, so they stay on whatever field is shown. For U, the drop-down next to it picks
@@ -13,13 +18,30 @@
 import os
 from paraview.simple import *
 
-REPO = os.path.expanduser("~/Documents/Research/repos/ozone_detonation")
-VTU = os.path.join(REPO, "05_runs/results/prop1_cycle1_441us/paraview/strip_lab_0_800mm.vtu")
+LD = os.path.expanduser("~/Documents/Research/repos/ozone_detonation/local_data")
+SHIFT = 0.30
 SPECIES = ["H2", "O2", "H2O", "OH", "H", "O", "HO2", "H2O2", "AR"]
+FIELDS = ["maxp", "T", "p", "U"] + SPECIES
 TITLES = {"maxp": "Peak pressure maxp (Pa)", "T": "Temperature T (K)", "p": "Pressure p (Pa)", "U": "Velocity U (m/s)",
           **{s: f"{s} mass fraction (-)" for s in SPECIES}}
 
-strip = XMLUnstructuredGridReader(registrationName="prop1 + cycle1, lab 0-0.80 m", FileName=[VTU])
+p1 = OpenFOAMReader(registrationName="prop1 260us", FileName=os.path.join(LD, "prop1_0.00026/case.foam"))
+p1.MeshRegions = ["internalMesh"]; p1.CellArrays = FIELDS
+p1.UpdatePipelineInformation()
+p1.UpdatePipeline(max(p1.TimestepValues))
+left = Clip(registrationName="prop1 x<0.30", Input=MergeBlocks(Input=p1))
+left.ClipType = "Plane"; left.ClipType.Origin = [SHIFT, 0, 0]; left.ClipType.Normal = [1, 0, 0]
+left.Invert = 1; left.Crinkleclip = 1                     # whole cells with x < 0.30 (a cell edge)
+
+c1 = OpenFOAMReader(registrationName="cycle1 441us", FileName=os.path.join(LD, "prop1_cycle1_0.000441/case.foam"))
+c1.CaseType = "Decomposed Case"
+c1.MeshRegions = ["internalMesh"]; c1.CellArrays = FIELDS
+c1.UpdatePipelineInformation()
+c1.UpdatePipeline(max(c1.TimestepValues))
+right = Transform(registrationName="cycle1 moved +0.30", Input=MergeBlocks(Input=c1))
+right.Transform.Translate = [SHIFT, 0, 0]
+
+strip = AppendDatasets(registrationName="prop1 + cycle1, lab 0-0.80 m", Input=[left, right])
 strip.UpdatePipeline()
 info = strip.GetCellDataInformation()
 view = GetActiveViewOrCreate("RenderView")

@@ -28,7 +28,7 @@
 #     (OpenFOAM 8 mapFields was tried first and was still searching cells after 15 min, job 3740579.)
 # Lab position = domain position + OFFSET. OFFSET adds up over cycles; it is written to
 # $SCRATCH/ozone_detonation/$NEW_RUN/recycle_info.txt (and to $WORK/ozone_detonation/runs/$NEW_RUN).
-# The source run is not changed, except that its latest save is reconstructed (as to_vtk.slurm does).
+# The source run is not changed, except that its latest save is reconstructed (as old_scripts/to_vtk.slurm did).
 #
 # Usage (submit from $SCRATCH/ozone_detonation/logs):
 #   sbatch --export=ALL,SRC_RUN=prop1,NEW_RUN=prop1_cycle1 ~/ozone_detonation/05_runs/recycle.slurm      (MODE=cut)

@@ -160,8 +160,8 @@ ssh -O exit stampede3      # close it on purpose
 | `smoke.slurm` | `05_runs/` | **the main run script**: new run or restart, solver, summary |
 | `prop1_to_475mm.slurm` | `05_runs/` | continues `prop1` until the shock reaches 475 mm (uses `smoke.slurm`) |
 | `analyze.slurm` + `analyze_prop.py` | `05_runs/` | shock speed, cell-pattern plots, optional snapshot to `$WORK` |
-| `to_vtk.slurm` | `05_runs/` | writes one saved time as VTK for ParaView |
-| `paraview_maxp.py` | `05_runs/` | ParaView startup script for the Mac |
+| `open_paraview.sh` (alias `pv`) + `paraview_case.py`, `paraview_strip.py` | `05_runs/` | open results in ParaView on the Mac |
+| `old_scripts/` | `05_runs/` | retired scripts (VTK route, earlier ParaView views) |
 
 ---
 
@@ -668,56 +668,49 @@ The quotes stop your Mac's shell from trying to expand the `*` itself.
 
 ---
 
-## 12. ParaView: VTK files and pictures on your Mac
+## 12. ParaView: results on your Mac
 
-**12.1 Write the VTK file** (batch job, about 4 minutes)
+Since 2026-12-01 everything is viewed from **OpenFOAM saves** (no VTK files). On the Mac, `local_data/` holds one
+case folder per save, `<run>_<time>/` with `<time>/`, `constant/`, `system/` and an empty `case.foam`. The old VTK
+route (`to_vtk.slurm`, `paraview_maxp.py`, `export_strip_paraview.py`) is retired, in `05_runs/old_scripts/`.
 
-**[Stampede3]**
-```bash
-cd $SCRATCH/ozone_detonation/logs
-sbatch --export=ALL,RUN_NAME=prop1 ~/ozone_detonation/05_runs/to_vtk.slurm
-```
-- Uses the latest saved time. For another time, add `,TIME=<time folder name>`, e.g. `,TIME=0.0001`.
-- **Result:** `$WORK/ozone_detonation/runs/prop1/prop1_vtk_<time>.tar.gz`, about 20 MB.
-- The output file `det_vtk_<jobid>.log` ends with the archive's path.
-- **Fields included:**
-  - p, T, U, rho
-  - the 9 species
-  - `maxp`
-  - `Qdot` (heat release rate)
-  - `magGradrho` (density gradient, for schlieren-like images)
-  - `cellLevel` (AMR level)
+**12.1 Get a save onto the Mac**
 
-**12.2 Download and unpack**
-
-Since 2026-12-01 `local_data/` holds OpenFOAM case folders (`<run>_<time>/` with `case.foam`, opened with `pv`, see
-`05_runs/README.md`); VTK files are kept apart in `local_data/vtk/`. The OpenFOAM save is the more complete copy
-(full precision, restartable); use VTK only when you need a single file.
+- **Milestones** (soot foil every 0.1 m of a run) come reconstructed and ParaView-ready from `milestones.slurm`:
 
 **[Mac]**
 ```bash
-mkdir -p ~/Documents/Research/repos/ozone_detonation/local_data/vtk
-cd ~/Documents/Research/repos/ozone_detonation/local_data/vtk     # VTK files live in local_data/vtk/ (since 2026-12-01)
-scp stampede3:/work2/12029/smartinez627/stampede3/ozone_detonation/runs/prop1/prop1_vtk_<time>.tar.gz .
-mkdir -p prop1_vtk_<time> && tar xzf prop1_vtk_<time>.tar.gz -C prop1_vtk_<time>
-ls prop1_vtk_<time>/VTK
+cd ~/Documents/Research/repos/ozone_detonation
+rsync -a stampede3:'$WORK'/ozone_detonation/runs/jk2020/milestones/x0.200m/paraview/ local_data/jk2020_x0.200m/
 ```
-- The main file is the big `.vtk` file directly inside `VTK/`, e.g. `prop1_34863.vtk`. The number is OpenFOAM's step counter, not a time.
-- The subfolders (`top`, `bottom`, `inlet`, `outlet`, `frontAndBack`) are boundary surfaces; you can ignore them.
 
-**12.3 Open in ParaView with the maxp view ready**
+- **Any other save of a run** (decomposed, as the solver wrote it; about 90 MB per save on 96 ranks):
 
 **[Mac]**
 ```bash
-VTK_FILE=$HOME/Documents/Research/repos/ozone_detonation/local_data/vtk/prop1_vtk_<time>/VTK/<name>.vtk \
-  /Applications/ParaView-6.2.1.app/Contents/MacOS/paraview \
-  --script=$HOME/Documents/Research/repos/ozone_detonation/05_runs/paraview_maxp.py &
+cd ~/Documents/Research/repos/ozone_detonation
+R=prop1_cycle1; T=0.000441                       # run name and time folder
+mkdir -p local_data/${R}_$T
+rsync -a --include='/system/***' --include='/constant/***' --include='/processor*/' \
+      --include="/processor*/constant/***" --include="/processor*/$T/***" --exclude='*' \
+      stampede3:'$SCRATCH'/ozone_detonation/$R/ local_data/${R}_$T/
 ```
-- The script loads the file, colours it by `maxp` on an inverted grey log scale from 1.5 to 3.3 × 10⁵ Pa, and looks straight at the 2D plane.
-- **Don't use `open -a ParaView file.vtk`:** ParaView 6.2.1 ignores files passed that way ("No proxy that matches…").
-- **By hand instead:** start ParaView, choose **File → Open**, pick the `.vtk` file, then click **Apply** in the Properties panel. Nothing is drawn until you click Apply.
 
-**12.4 Useful things to do in ParaView:**
+**12.2 Open it**
+
+**[Mac]**
+```bash
+pv prop1 0.0002            # local_data/prop1_0.0002
+pv jk2020 0.2              # milestone local_data/jk2020_x0.200m (red line at 0.2 m)
+pv local_data/<folder>     # any case folder; pv alone lists them
+pv strip                   # prop1 + cycle 1, lab 0-0.8 m, joined on the fly from the two case folders
+```
+- `pv` is an alias in `~/.zshrc` for `05_runs/open_paraview.sh`; details in `05_runs/README.md` ("Opening results in ParaView").
+- It opens on the soot foil (maxp); the colour drop-down switches to T, p, U and the 9 species.
+- ParaView 6.2.1 on this Mac does not redraw after loading at startup; `pv` resizes the window for you (needs
+  Accessibility permission for VS Code / Terminal).
+
+**12.3 Useful things to do in ParaView:**
 - **Change field:** use the drop-down in the second toolbar row (it shows `maxp`) to switch to `p`, `T`, `Qdot`, `magGradrho`, `cellLevel`.
 - **Colour range:**
   - **Rescale to Data Range** (colour bar icon with arrows) fits the current field.
@@ -818,7 +811,6 @@ sbatch --export=ALL,SRC_RUN=prop1,NEW_RUN=prop1_cycle1 ~/ozone_detonation/05_run
 sbatch --export=ALL,RUN_NAME=prop1_cycle1 ~/ozone_detonation/05_runs/cycle_run.slurm             # run a cycle (repeat)
 sbatch --export=ALL,RUN_NAME=smoke3 ~/ozone_detonation/05_runs/smoke.slurm               # smoke test
 sbatch --export=ALL,RUN_NAME=prop1,LOGJOB=<id1>:<id2>:...,KEEP_SNAPSHOT=1 ~/ozone_detonation/05_runs/analyze.slurm
-sbatch --export=ALL,RUN_NAME=prop1 ~/ozone_detonation/05_runs/to_vtk.slurm
 squeue -u $USER                                                      # queued / running
 sacct -j <jobid> -X -o JobID,JobName%15,State%20,Elapsed,NodeList    # finished
 scancel <jobid>                                                      # cancel
