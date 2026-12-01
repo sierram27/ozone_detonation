@@ -623,6 +623,16 @@ job 3776826). Written 2026-11-30, first job run 2026-11-30.
 - Cost update: about 101 s of wall time per µs of simulated time (estimate: 75–85). At about 1.5 mm/µs, the
   remaining 0.367 m is about 250 µs, or 4 more jobs. Total: about 5 jobs, about 20 SU (estimate: 14–16).
 
+**Job 2, 3781063 (2026-12-01, 2 nodes, 2 h, 4 SU): software OK; front steady at about 0.92 D_CJ.**
+- Restarted from 64 µs, stopped by the time guard (exit 124, as planned) after 11633 steps at t = 133.1 µs, front at
+  x = 0.2102 m. `FATAL/FPE/NaN lines: 0`; about 154.5k cells; max p 2.21e5 Pa, max T 2694 K.
+- Leading shock (solver log): 65 µs 0.1088 m, 80 µs 0.1308 m, 100 µs 0.1604 m, 115 µs 0.1827 m, 130 µs 0.2052 m.
+  Mean 1483 m/s over 65–130 µs, 1493 m/s over 100–130 µs (−8 % vs D_CJ = 1616 m/s). Unlike job 1 the speed is no
+  longer rising: it has levelled off below D_CJ. Not yet explained; the ZND-started run on the same mesh reached
+  D_CJ. To look at with the 0.2 m soot foil (cell size, whether the two large start-up cells persist).
+- Rate about 96 s of wall time per µs. Remaining 0.265 m at about 1.49 mm/µs = about 178 µs = 3 more jobs, total
+  5 jobs, about 20 SU (as estimated after job 1).
+
 **Milestone x = 0.1 m (job 3781064, 2026-12-01, 1 core, about 1 SU): done.** The front crossed 0.1 m at 59.0 µs.
 The milestone uses save 60 µs, with the front at 0.1016 m and 157k cells. Plots are in `results/jk2020_x0.100m/`. The
 ParaView data is in `local_data/jk2020_x0.100m/` (89 MB, not in git); open it with `pv jk2020 0.1`.
