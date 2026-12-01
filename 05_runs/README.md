@@ -625,6 +625,20 @@ job 3776826). Written 2026-11-30, first job run 2026-11-30.
 - Cost update: about 101 s of wall time per µs of simulated time (estimate: 75–85). At about 1.5 mm/µs, the
   remaining 0.367 m is about 250 µs, or 4 more jobs. Total: about 5 jobs, about 20 SU (estimate: 14–16).
 
+**Milestone x = 0.1 m (job 3781064, 2026-12-01, 1 core, about 1 SU): done.** The front crossed 0.1 m at 59.0 µs.
+The milestone uses save 60 µs, with the front at 0.1016 m and 157k cells. Plots are in `results/jk2020_x0.100m/`. The
+ParaView data is in `local_data/jk2020_x0.100m/` (89 MB, not in git); open it with `paraview_milestone.py`
+(colour drop-down to switch fields, red line at the milestone x; `MILESTONE=0.200` for the next one).
+- Speed: linear fit 25–60 µs = 1415 m/s (−12 % vs D_CJ). In 2 µs windows it swings between about 1280 and 1680
+  m/s with a period of about 25 µs. It decays through each cell and jumps when triple points collide. This is a cell
+  cycle, but with a mean still below D_CJ.
+- Soot foil: the two hot circles (29 mm apart) set two large cells across the 60 mm channel (dominant y
+  wavelength 30 mm). The cells are much larger than in the ZND-started run, so the structure is still the
+  imposed one, not yet the mixture's own.
+- The leading-shock position is flat at 2–5 µs and 28–30 µs (D ≈ 0–220 m/s in those windows). The curve continues
+  afterwards with no jump, so this looks like an artefact of the shock detector (rightmost cell with p > 101425 Pa)
+  rather than a real stop. Not checked further.
+
 - **Run:** `jk2020_run.slurm` (skx-dev, 2 nodes, 96 ranks, 2 h) calls `smoke.slurm` with `RUN_NAME=jk2020`,
   `INIT=$SCRATCH/ozone_detonation/jk2020_init`, `CASE_SRC=03_case/jk2020_driver_of8`, saves every 1 µs, stops at
   `SW_LIMIT 0.475`. Resubmit the same command until the front reaches 0.475 m (about 5 jobs, about 20 SU after job 1; first estimate 4 jobs, 14-16 SU).
