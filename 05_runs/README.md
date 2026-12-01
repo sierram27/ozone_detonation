@@ -633,6 +633,15 @@ job 3776826). Written 2026-11-30, first job run 2026-11-30.
 - Rate about 96 s of wall time per µs. Remaining 0.265 m at about 1.49 mm/µs = about 178 µs = 3 more jobs, total
   5 jobs, about 20 SU (as estimated after job 1).
 
+**Job 3, 3781608 (2026-12-01, 2 nodes, 2 h, 4 SU): software OK; front speeding up again, about 0.96-0.97 D_CJ.**
+- Restarted from 133 µs, stopped by the time guard (exit 124, as planned) after 13201 steps at t = 216.3 µs, front at
+  x = 0.3386 m. `FATAL/FPE/NaN lines: 0`; about 150k cells; max p 2.06e5 Pa, max T 2806 K; max Courant 0.31.
+- Leading shock (solver log): 133 µs 0.2101 m, 163 µs 0.2557 m, 193 µs 0.3027 m (crossed 0.3 m), 216 µs 0.3386 m.
+  Mean 1548 m/s over 133-216 µs (−4.2 % vs D_CJ = 1616 m/s): 1520 m/s over 133-163 µs, 1567 m/s over 163-193 µs,
+  1560 m/s over 193-216 µs. So the plateau at about 1490 m/s in job 2 did not last; the front is closing on D_CJ.
+- Rate about 80 s of wall time per µs (job 2: 96). Remaining 0.137 m at about 1.56 mm/µs = about 88 µs, about
+  7000 s: just more than one job, so 1-2 more jobs; total still about 5-6 jobs, about 20-24 SU.
+
 **Getting milestones onto the Mac (from 2026-12-01): only the OpenFOAM save and `prop_summary.json`** (shock speed,
 cell sizes, cell counts; put inside the case folder), no PNGs; view the save with `pv`.
 `milestones.slurm` still makes its plots and `prop_summary.json` in `$WORK/.../milestones/x<x>m/` on Stampede3.
