@@ -676,7 +676,8 @@ route (`to_vtk.slurm`, `paraview_maxp.py`, `export_strip_paraview.py`) is retire
 
 **12.1 Get a save onto the Mac**
 
-- **Milestones** (soot foil every 0.1 m of a run) come reconstructed and ParaView-ready from `milestones.slurm`:
+- **Milestones** (soot foil every 0.1 m of a run, or at the distances you pick with `-t`, e.g.
+  `sbatch ~/ozone_detonation/05_runs/milestones.slurm -t 0.3,0.475`) come reconstructed and ParaView-ready from `milestones.slurm`:
 
 **[Mac]**
 ```bash

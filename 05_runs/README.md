@@ -733,6 +733,11 @@ Privacy & Security → Accessibility: Visual Studio Code / Terminal), switched o
   (up to that time), `maxp_zoom.png`, `maxp_spectra.png`, `prop_summary.json`, and `paraview/` (reconstructed
   save + `case.foam`, about 80 MB, opens directly in ParaView after download). Done milestones are skipped.
   maxp is a running maximum, so each soot foil shows the whole record from x = 0 to that milestone.
+- **Choosing the distances (`-t`, from 2026-12-02):** `sbatch ~/ozone_detonation/05_runs/milestones.slurm -t 0.3,0.475`
+  makes only `x0.300m/` and `x0.475m/` (metres, comma-separated; no automatic "end"). Without `-t`: 0.1 0.2 0.3 0.4
+  plus "end", as before. Done milestones are still skipped. A distance reached after the last 1 µs save (0.475 m: the
+  run stops between saves) uses the last save once the run has stopped; the log says so. Distances not reached are
+  listed as "not reached". Tested on the Mac on a fake run folder (front, saves and stop like job 4) before use.
 - **`analyze_prop.py` additions** (off unless used): `T_MAX` drops log entries after that time;
   `fields_species.png` is made only when `U` and the 9 species are in the time folder.
 - **Tested on the laptop (2026-11-30):** `analyze_prop.py` with `T_MAX=3.5e-4` on cycle-1 data: shock history

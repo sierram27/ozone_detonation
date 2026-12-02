@@ -18,8 +18,12 @@
 #      $WORK/ozone_detonation/runs/$RUN_NAME/milestones/x<label>m/   (kept; $WORK is not purged)
 # Milestones already done (.done marker in $WORK) are skipped, so submit it after every run job:
 #     cd $SCRATCH/ozone_detonation/logs; sbatch ~/ozone_detonation/05_runs/milestones.slurm
-# Variables: RUN_NAME (default jk2020), MILESTONES (default "0.1 0.2 0.3 0.4"), END_X (default 0.47: the
-# final save becomes milestone "end" when the front got this far).
+# Choose the distances yourself with -t (metres, comma-separated; arguments after the script name go to the script):
+#     sbatch ~/ozone_detonation/05_runs/milestones.slurm -t 0.3,0.475     -> folders x0.300m and x0.475m
+#   With -t only those distances are made (no automatic "end"). A distance the front reached after the last save
+#   (e.g. 0.475 m, where the run stops between two saves) uses the last save, once the run has stopped.
+# Variables: RUN_NAME (default jk2020), MILESTONES (default "0.1 0.2 0.3 0.4"; -t overrides it), END_X (default
+# 0.47: the run counts as stopped when the front got this far; without -t its final save becomes milestone "end").
 # Cost: about 6-10 min per milestone on 1 core; 1 node x <= 1 h = at most 1 SU. A milestone is not started
 # with less than 12 min left; the next submission picks it up.
 
@@ -28,6 +32,18 @@ case "${SLURM_SUBMIT_DIR:-}" in "$HOME"|"$HOME"/*) echo "WARNING: submitted from
 RUN_NAME=${RUN_NAME:-jk2020}
 MILESTONES=${MILESTONES:-"0.1 0.2 0.3 0.4"}
 END_X=${END_X:-0.47}
+WANT_END=1                                          # automatic "end" milestone; off when -t is given
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -t) [ $# -ge 2 ] || { echo "-t needs distances, e.g. -t 0.3,0.475"; exit 1; }
+            MILESTONES=$(echo "$2" | tr ',' ' '); WANT_END=0; shift 2;;
+        *)  echo "unknown option '$1' (use: -t 0.3,0.475)"; exit 1;;
+    esac
+done
+for m in $MILESTONES; do
+    [[ $m =~ ^[0-9]*\.?[0-9]+$ ]] || { echo "not a distance in metres: '$m' (use: -t 0.3,0.475)"; exit 1; }
+done
+echo "== milestones requested (m): $MILESTONES$([ $WANT_END = 1 ] && echo ' + end')"
 source ~/ozone_detonation/01_environment/env.sh
 module load python/3.12.11 > /dev/null 2>&1
 source $WORK/venvs/znd/bin/activate
@@ -38,9 +54,10 @@ LOGS=$(ls log.detonationFoam.* | sort -t. -k3 -n | paste -sd, -)
 echo "== Job $SLURM_JOB_ID: $RUN; solver logs: $LOGS"
 
 # ---------------------------------------------------------------- which saves are milestones
-python - "$LOGS" "$MILESTONES" "$END_X" > milestones.txt <<'EOF'
+python - "$LOGS" "$MILESTONES" "$END_X" "$WANT_END" > milestones.txt <<'EOF'
 import sys, os, numpy as np
 logs, ms, end_x = sys.argv[1].split(","), [float(v) for v in sys.argv[2].split()], float(sys.argv[3])
+want_end = sys.argv[4] == "1"
 t, xs = [], []
 for lp in logs:                                   # same merge rule as analyze_prop.py
     lt, lx, cur = [], [], None
@@ -55,11 +72,16 @@ saves = sorted((float(d), d) for d in os.listdir("processor0") if d[0].isdigit()
 print(f"# front now x = {xs[-1]:.4f} m at t = {t[-1]*1e6:.2f} us; {len(saves)} saves", file=sys.stderr)
 for m in ms:
     hit = np.nonzero(xs >= m)[0]
-    if hit.size == 0: continue
+    if hit.size == 0:
+        print(f"# x = {m:.3f} m: not reached (front at {xs[-1]:.4f} m)", file=sys.stderr); continue
     tc = t[hit[0]]
     s = [d for v, d in saves if v >= tc - 1e-12]
+    if not s and xs[-1] >= end_x:                  # reached after the last save, run has stopped: use the last save
+        s = [saves[-1][1]]
+        print(f"# x = {m:.3f} m reached at t = {tc*1e6:.2f} us, after the last save; using the last save {s[0]}", file=sys.stderr)
     if s: print(f"{m:.3f} {s[0]} {tc:.4e} {np.interp(float(s[0]), t, xs):.4f}")
-if xs[-1] >= end_x:                                # run finished at SW_LIMIT: its last save
+    else: print(f"# x = {m:.3f} m: reached after the last save; the run is still going, a later submission makes it", file=sys.stderr)
+if want_end and xs[-1] >= end_x:                   # run finished at SW_LIMIT: its last save
     print(f"end {saves[-1][1]} {t[-1]:.4e} {np.interp(saves[-1][0], t, xs):.4f}")
 EOF
 echo "   milestones reached (label, save, crossing time, front at the save):"; sed 's/^/   /' milestones.txt
