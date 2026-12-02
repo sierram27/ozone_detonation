@@ -642,6 +642,16 @@ job 3776826). Written 2026-11-30, first job run 2026-11-30.
 - Rate about 80 s of wall time per µs (job 2: 96). Remaining 0.137 m at about 1.56 mm/µs = about 88 µs, about
   7000 s: just more than one job, so 1-2 more jobs; total still about 5-6 jobs, about 20-24 SU.
 
+**Job 4, 3782113 (2026-12-01, 2 nodes, 1 h 50 min, about 4 SU): run complete, front reached the 0.475 m limit.**
+- Restarted from 216 µs; the solver stopped itself at t = 301.9 µs with the front at x = 0.4751 m (`SW_position_limit`
+  0.475), after 13088 steps; last save 301 µs. `solver exit code 255` and `KILLED BY SIGNAL: 9` are the expected
+  end-of-run messages at the limit (see "Expected end-of-run messages" above), not a crash. `FATAL/FPE/NaN lines: 0`;
+  about 150k cells; max p 2.09e5 Pa, max T 2855 K; max Courant 0.31.
+- Leading shock (solver log): 216 µs 0.3386 m, 236 µs 0.3701 m, 256 µs 0.4018 m (crossed 0.4 m), 276 µs 0.4336 m,
+  296 µs 0.4656 m, 301 µs 0.4734 m. Mean 1586 m/s over 216-301 µs (−1.9 % vs D_CJ = 1616 m/s); 10 µs windows
+  1560-1615 m/s. The speed kept rising through the run: about 1430 (job 1), 1490 (job 2), 1550 (job 3), 1590 m/s (job 4).
+- Total: 4 jobs, about 16 SU. Final state only in `$SCRATCH` until copied to `$WORK`.
+
 **Getting milestones onto the Mac (from 2026-12-01): only the OpenFOAM save and `prop_summary.json`** (shock speed,
 cell sizes, cell counts; put inside the case folder), no PNGs; view the save with `pv`.
 `milestones.slurm` still makes its plots and `prop_summary.json` in `$WORK/.../milestones/x<x>m/` on Stampede3.
