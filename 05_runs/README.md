@@ -653,6 +653,19 @@ pv jk2020 0.3
 ```
 (`results/jk2020_x0.100m/` and `results/jk2020_x0.200m/` hold the plots copied before this change.)
 
+**Milestone x = 0.3 m (job 3782114, 2026-12-01, about 1 SU): done.** Front crossed 0.3 m at 191.3 µs; save 192 µs
+(front 0.3012 m, 150k cells). ParaView data plus `prop_summary.json` in `local_data/jk2020_x0.300m/` (85 MB,
+`pv jk2020 0.3`); plots only on Stampede3 (`$WORK/.../milestones/x0.300m/`).
+- Speed: linear fit 25-192 µs = 1497 m/s (−7.4 % vs D_CJ); fit over the last 100 µs (92-192 µs) = 1528 m/s
+  (−5.5 %; at 0.2 m the same last-100-µs fit gave 1469 m/s). The minimum 2 µs window (221 m/s) is the same as at 0.2 m,
+  so it comes from early in the run, not from job 3.
+- Soot foil spectra (80-296 mm): y still dominated by 30 mm (half the height); 15 mm second, slightly stronger
+  (relative power 0.59, was 0.54). x: 54 mm (was 58 mm). So the two large start-up cells are still the main pattern;
+  only weak signs of smaller cells. Look at `pv jk2020 0.3` to judge.
+- The copy of `system/controlDict` into `paraview/` was skipped ("replaced while being copied"): run job 3782113
+  started at the same time and rewrote it. All fields and the mesh were copied; the 0.2 m milestone's controlDict
+  (same case) was put in its place. `milestones.slurm` now retries that copy and warns if it still fails.
+
 **Milestone x = 0.2 m (job 3781610, 2026-12-01, about 1 SU): done.** Front crossed 0.2 m at 126.6 µs; save 127 µs
 (front 0.2006 m, 157k cells). Plots in `results/jk2020_x0.200m/`; ParaView data in `local_data/jk2020_x0.200m/`
 (`pv jk2020 0.2`). The 0.1 m milestone was skipped (done earlier), as designed.

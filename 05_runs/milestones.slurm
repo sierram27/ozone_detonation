@@ -89,7 +89,10 @@ while read -r LABEL T TC XS; do
     cp $OUT/* $DEST/
     cp -r "$T" $DEST/paraview/; rm -f $DEST/paraview/$T/Ccx $DEST/paraview/$T/Ccy
     cp -r constant/polyMesh $DEST/paraview/constant/ 2>/dev/null || cp -r "$T"/polyMesh $DEST/paraview/constant/
-    cp system/controlDict $DEST/paraview/system/; touch $DEST/paraview/case.foam
+    # retry: a run job starting at the same time rewrites controlDict, and cp then skips it (seen at 0.3 m)
+    for k in 1 2 3 4 5; do cp system/controlDict $DEST/paraview/system/ 2>/dev/null && break; sleep 5; done
+    [ -s $DEST/paraview/system/controlDict ] || echo "   WARNING: system/controlDict not copied"
+    touch $DEST/paraview/case.foam
     echo "x = $LABEL m, save t = $T s, front crossed at t = $TC s, front at the save $XS m, job $SLURM_JOB_ID" > $DEST/README.txt
     touch $DEST/.done
     echo "   -> $DEST ($(du -sh $DEST | cut -f1))"; ls $DEST | tr '\n' ' '; echo
