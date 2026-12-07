@@ -682,6 +682,18 @@ was needed. The 301 µs save was already reconstructed (with `cellLevel`, `point
 - Next: `sbatch --export=ALL,RUN_NAME=jk2020_cycle1 ~/ozone_detonation/05_runs/cycle_run.slurm` (2 nodes, 2 h, 4 SU
   per job; resubmit until the front reaches domain 0.475 m = lab 0.775 m; about 2-3 jobs).
 
+**`jk2020_cycle1` job 1, 3801438 (2026-12-07, 2 nodes, 2 h, 4 SU): software OK; front at D_CJ.** (Job 3800104 before it
+was cancelled by the system at 2:03, known issue 5; 3800090 was cancelled by the user.)
+- Restarted from the recycled start at 301 µs, stopped by the time guard (exit 124, as planned) after 12196 steps at
+  t = 380.6 µs, front at domain 0.3014 m = **lab 0.6014 m**. `FATAL/FPE/NaN lines: 0`; max p 2.11e5 Pa, max T 2927 K;
+  max Courant 0.31. Saves to 380 µs.
+- Leading shock (solver log, domain x): 301 µs 0.1734, 321 µs 0.2057, 341 µs 0.2377, 361 µs 0.2699, 380.6 µs 0.3014 m.
+  Mean **1609 m/s over 301-380.6 µs (−0.4 % vs D_CJ = 1616 m/s)**; every 10 µs window 1600-1625 m/s. No jump at the
+  recycle joint (lab 0.50 m, domain 0.20 m, crossed at about 317 µs).
+- About 180k cells (jk2020 ended at 150k): the extra fine cells after a recycle, as in `prop1_cycle1` (OpenFOAM 8
+  `decomposePar` drops the 2D refinement history; cost only). Rate 86 s of wall time per µs (jk2020 job 4: 77).
+- Remaining: domain 0.475 - 0.301 = 0.174 m, about 108 µs, about 9300 s: 2 more jobs (one full, one partial).
+
 **Kept snapshot of `jk2020` at 301 µs (the end of the run, the recycle's source):**
 `$WORK/ozone_detonation/runs/jk2020/snapshot_0.000301/` (273 MB, copied 2026-12-06): `processor*/0.000301` and
 `processor*/constant` (96 pieces), the reconstructed `0.000301/` (13 fields + polyMesh with refinement data),
