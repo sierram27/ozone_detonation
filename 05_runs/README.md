@@ -697,6 +697,12 @@ was cancelled by the system at 2:03, known issue 5; 3800090 was cancelled by the
   `processor*/{constant,0.00038}`, `constant/`, `system/`, `recycle_info.txt`, `case.foam`; no solver logs). All 4167
   files copied; test read with ParaView: 1 save at 380 µs, 180,279 cells. Open: `pv jk2020_cycle1 0.00038`.
   x in ParaView is the domain position (0-0.5 m); lab = x + 0.30 m.
+- **Whole length in ParaView: `pv strip jk2020`** (2026-12-07). Same join as `pv strip` for prop1: `jk2020_x0.475m`
+  (301 µs, the recycle's source) for lab x < 0.30 m, plus the newest `local_data/jk2020_cycle1_<time>` save moved
+  back +0.30 m; red lines at 0.30 m (data switch) and 0.473 m (front at the recycle); the label gives both times
+  and the front now (solver test p > 101,425 Pa). With the 380 µs save: 252,279 cells (72,000 + 180,279), lab
+  0-0.80 m, front at 0.601 m. `paraview_strip.py` now takes `STRIP=prop1|jk2020` (the launcher passes it) and
+  finds out by itself whether each folder is split; `pv strip` (prop1) is unchanged: still 252,315 cells.
 
 **Kept snapshot of `jk2020` at 301 µs (the end of the run, the recycle's source):**
 `$WORK/ozone_detonation/runs/jk2020/snapshot_0.000301/` (273 MB, copied 2026-12-06): `processor*/0.000301` and

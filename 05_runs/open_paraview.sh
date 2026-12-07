@@ -7,6 +7,7 @@
 #   pv ~/some/case/folder     any OpenFOAM case folder (reconstructed or decomposed), any path
 #   pv some/file.vtu          a data file (.vtu, .vtk, case.foam)
 #   pv strip                  prop1 + cycle 1 strip, lab 0 - 0.8 m (05_runs/paraview_strip.py)
+#   pv strip jk2020           jk2020 + its newest cycle-1 save, lab 0 - 0.8 m
 #   LINES="0.3 0.474" pv ...  red marker lines at these x (m)
 # Opens on the soot foil (maxp); switch to T, p, U, species with the colour drop-down (05_runs/paraview_case.py).
 # Why the resize at the end: ParaView 6.2.1 on this Mac loads the data at startup but does not redraw its window
@@ -17,11 +18,13 @@ REPO=$HOME/Documents/Research/repos/ozone_detonation
 LD=$REPO/local_data
 APP=/Applications/ParaView-6.2.1.app
 NAME=${1:-}; TIME=${2:-}
-[ -z "$NAME" ] && { sed -n '2,10p' $0; echo "folders in $LD:"; ls -d $LD/*/ | xargs -n1 basename; exit 1; }
+[ -z "$NAME" ] && { sed -n '2,11p' $0; echo "folders in $LD:"; ls -d $LD/*/ | xargs -n1 basename; exit 1; }
 
 ENVS=()
 if [ "$NAME" = strip ]; then
     PY=$REPO/05_runs/paraview_strip.py
+    [ -n "$TIME" ] && ENVS+=(--env "STRIP=$TIME")         # pv strip jk2020
+    echo "strip: ${TIME:-prop1}"
 else
     PY=$REPO/05_runs/paraview_case.py
     CASE=""

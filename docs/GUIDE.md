@@ -705,6 +705,7 @@ pv prop1 0.0002            # local_data/prop1_0.0002
 pv jk2020 0.2              # milestone local_data/jk2020_x0.200m (red line at 0.2 m)
 pv local_data/<folder>     # any case folder; pv alone lists them
 pv strip                   # prop1 + cycle 1, lab 0-0.8 m, joined on the fly from the two case folders
+pv strip jk2020            # jk2020 + its newest cycle-1 save, lab 0-0.8 m, red lines at 0.30 m and the recycle
 ```
 - `pv` is an alias in `~/.zshrc` for `05_runs/open_paraview.sh`; details in `05_runs/README.md` ("Opening results in ParaView").
 - It opens on the soot foil (maxp); the colour drop-down switches to T, p, U and the 9 species.
