@@ -563,6 +563,7 @@ Because `maxp` was carried over unchanged by the cut, the final save of cycle 1 
    | 3749319 (2026-11-23, user-submitted) | 30 min, 1 node (recycle, `MODE=prepared`) | `skx-dev` | `$SCRATCH` | started at once, cancelled at 2:02, no log; folder untouched |
    | 3749395 (2026-11-23, user-submitted) | 30 min, 2 nodes (cycle test) | `skx-dev` | `$SCRATCH` | cancelled at 2:02, no log; folder untouched |
    | 3751193 (2026-11-23, user-submitted) | 2 h, 2 nodes (cycle 1 continuation) | `skx`, c482-[041-042] | `$SCRATCH` | cancelled at 2:03, no log; latest save still 0.000353 |
+   | 3800104 (2026-12-06, user-submitted) | 2 h, 2 nodes (`jk2020_cycle1`, first job) | `skx-dev`, c455-[014,021] | `$SCRATCH` | cancelled at 2:03, no log, no solver log; latest save still 0.000301 |
 
    - **2026-11-23:** the first cancellation in **`skx`** (job 3751193). So `skx` is affected too, not only `skx-dev`. Earlier `skx` jobs 3749428 and 3749671 ran normally.
 
