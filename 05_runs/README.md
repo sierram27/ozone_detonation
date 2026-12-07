@@ -652,6 +652,42 @@ job 3776826). Written 2026-11-30, first job run 2026-11-30.
   1560-1615 m/s. The speed kept rising through the run: about 1430 (job 1), 1490 (job 2), 1550 (job 3), 1590 m/s (job 4).
 - Total: 4 jobs, about 16 SU. Final state only in `$SCRATCH` until copied to `$WORK`.
 
+**Recycle to `jk2020_cycle1` (job 3786980, 2026-12-02, 1 node, 4.5 min, about 0.1 SU): done and checked.**
+Command (from `$SCRATCH/ozone_detonation/logs`):
+`sbatch --export=ALL,SRC_RUN=jk2020,NEW_RUN=jk2020_cycle1 ~/ozone_detonation/05_runs/recycle.slurm` (MODE=cut,
+SHIFT 0.30 m, unchanged script). The script's case settings (`03_case/coarse_mesh_slip_of8`) are identical to
+`jk2020_driver_of8` in `constant/` and `system/` (only `setFieldsDict`, the start-up circles, differs), so no edit
+was needed. The 301 µs save was already reconstructed (with `cellLevel`, `pointLevel`, `refinementHistory`) by the
+0.475 m milestone job.
+- Source: `jk2020` latest save 301 µs, 150,204 cells, front at 0.4734 m. Lab offset 0 -> 0.30 m
+  (`recycle_info.txt`): lab x = domain x + 0.30 m.
+- Fresh gas from 14,134 cells ahead of the front, uniform within the limits: p 6670.000008 Pa, T 298.0000001 K,
+  Y(H2, O2, AR) = 0.01277, 0.10136, 0.88587.
+- Cut: 72,000 cells removed (x < 0.30 m, none refined), 78,204 kept (levels 0/1/2: 45,840 / 732 / 31,632), 600 x 120
+  = 72,000 fresh base cells appended; total 150,204 cells; all 42,432 refinement-history entries kept. Self-check:
+  0 cells in the wrong place, area 0.030000000 m2. Sample cells keep exactly their p and T (leading-shock cell
+  125,819.13 Pa, 1713.27 K, at domain x 0.1734 m).
+- Checks: max |sum Y - 1| = 9.4e-13; the 72,000 cells beyond x = 0.20 m are all fresh gas; leading shock (solver
+  test p > 101,425 Pa) at domain 0.17344 m = lab 0.47344 m; `checks passed`; `checkMesh: Mesh OK`;
+  `decomposePar` (16 6 1) = 96 pieces, at most 1683 cells (7.6 % above average), refinement data decomposed.
+- **ParaView comparison (Mac, 2026-12-06):**
+  `pvbatch 05_runs/compare_cut_paraview.py local_data/jk2020_x0.475m local_data/jk2020_cycle1_cut 0.30 <out dir>`
+  (source = the 0.475 m milestone, which is the reconstructed 301 µs save; new = `start_0.000301` from `$WORK`, in
+  `local_data/jk2020_cycle1_cut/`, open with `pv jk2020_cycle1_cut`). Result: 78,204 source cells at x > 0.30 m,
+  78,204 new cells from there, all 78,204 found at the same position in the source; largest difference p 0.0 Pa,
+  T 0.0 K, maxp 0.0 Pa; the 72,000 appended cells all at 6670 Pa, 298 K. The front close-up (source above, new moved
+  back below, cell edges drawn) is identical cell for cell. `compare_cut_paraview.py` now also compares T and maxp
+  and takes its labels from the folder names (they said prop1 before). Check images were kept off the repo.
+- Next: `sbatch --export=ALL,RUN_NAME=jk2020_cycle1 ~/ozone_detonation/05_runs/cycle_run.slurm` (2 nodes, 2 h, 4 SU
+  per job; resubmit until the front reaches domain 0.475 m = lab 0.775 m; about 2-3 jobs).
+
+**Kept snapshot of `jk2020` at 301 µs (the end of the run, the recycle's source):**
+`$WORK/ozone_detonation/runs/jk2020/snapshot_0.000301/` (273 MB, copied 2026-12-06): `processor*/0.000301` and
+`processor*/constant` (96 pieces), the reconstructed `0.000301/` (13 fields + polyMesh with refinement data),
+`constant/`, `system/`, `.decomposed_ok`, the four solver logs, and `MANIFEST.md5`. All 4290 files md5-identical to
+`$SCRATCH`. To restart from it, or redo the recycle: copy the folder to `$SCRATCH/ozone_detonation/jk2020`
+(check with `md5sum -c MANIFEST.md5`) and submit as usual.
+
 **Getting milestones onto the Mac (from 2026-12-01): only the OpenFOAM save and `prop_summary.json`** (shock speed,
 cell sizes, cell counts; put inside the case folder), no PNGs; view the save with `pv`.
 `milestones.slurm` still makes its plots and `prop_summary.json` in `$WORK/.../milestones/x<x>m/` on Stampede3.

@@ -37,31 +37,35 @@ def cells(proxy, dx=0.0):
     cc.UpdatePipeline(max(src.TimestepValues))
     d = dsa.WrapDataObject(sm.Fetch(cc))
     pts = np.asarray(d.Points)
-    p = np.asarray(d.PointData["p"])
-    return pts[:, 0] + dx, pts[:, 1], p
+    f = {n: np.asarray(d.PointData[n]) for n in ("p", "T", "maxp")}
+    return pts[:, 0] + dx, pts[:, 1], f
 
 
-xs, ys, ps = cells(src)
-xn, yn, pn = cells(new, shift)
+xs, ys, fs = cells(src)
+xn, yn, fn = cells(new, shift)
 key = lambda x, y: (np.round(x / 62.5e-6).astype(np.int64), np.round(y / 62.5e-6).astype(np.int64))  # every cell centre lies on a 62.5 um grid
-ks = dict(zip(zip(*key(xs, ys)), ps))
+ks = {k: i for i, k in enumerate(zip(*key(xs, ys)))}
 kept = xn < 0.5 + 1e-9
 kn = list(zip(*key(xn[kept], yn[kept])))
-matched = sum(1 for k in kn if k in ks)
-maxdiff = max(abs(ks[k] - v) for k, v in zip(kn, pn[kept]) if k in ks)
+pairs = [(ks[k], j) for k, j in zip(kn, np.nonzero(kept)[0]) if k in ks]
 src_kept = int(np.sum(xs > shift))
 print(f"source cells at x > {shift} m: {src_kept}; new cells that came from there: {int(kept.sum())}; "
-      f"same position found in source: {matched}; largest p difference: {maxdiff} Pa")
+      f"same position found in source: {len(pairs)}")
+si, nj = np.array([a for a, b in pairs]), np.array([b for a, b in pairs])
+for n, u in (("p", "Pa"), ("T", "K"), ("maxp", "Pa")):
+    print(f"  largest {n} difference over the matched cells: {np.abs(fs[n][si] - fn[n][nj]).max()} {u}")
+pn = fn["p"]
 print(f"new cells beyond the source (appended, lab x > 0.5 m): {int((~kept).sum())}, "
-      f"p there {pn[~kept].min()} .. {pn[~kept].max()} Pa")
+      f"p there {pn[~kept].min()} .. {pn[~kept].max()} Pa, T there {fn['T'][~kept].min()} .. {fn['T'][~kept].max()} K")
 
 # ---- pictures: source on top, new (moved back) below, same camera in both views
 lut = GetColorTransferFunction("p")
 lut.ApplyPreset("Rainbow Uniform", True)
 lut.RescaleTransferFunction(6670.0, 2.3e5)
 views, reps = [], []
-for s_, label in ((src, "source: prop1 at 260 us"),
-                  (new_back, "new: prop1_cycle1, drawn moved back +%.2f m (lab x)" % shift)):
+tsrc = max(src.TimestepValues) * 1e6
+for s_, label in ((src, "source: %s at %.0f us" % (os.path.basename(os.path.normpath(src_case)), tsrc)),
+                  (new_back, "new: %s, drawn moved back +%.2f m (lab x)" % (os.path.basename(os.path.normpath(new_case)), shift))):
     v = CreateView("RenderView")
     v.OrientationAxesVisibility = 0
     v.Background = [1, 1, 1]
