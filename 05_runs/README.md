@@ -693,6 +693,10 @@ was cancelled by the system at 2:03, known issue 5; 3800090 was cancelled by the
 - About 180k cells (jk2020 ended at 150k): the extra fine cells after a recycle, as in `prop1_cycle1` (OpenFOAM 8
   `decomposePar` drops the 2D refinement history; cost only). Rate 86 s of wall time per µs (jk2020 job 4: 77).
 - Remaining: domain 0.475 - 0.301 = 0.174 m, about 108 µs, about 9300 s: 2 more jobs (one full, one partial).
+- On the Mac (2026-12-07): the 380 µs save as split (decomposed) case, `local_data/jk2020_cycle1_0.00038/` (159 MB:
+  `processor*/{constant,0.00038}`, `constant/`, `system/`, `recycle_info.txt`, `case.foam`; no solver logs). All 4167
+  files copied; test read with ParaView: 1 save at 380 µs, 180,279 cells. Open: `pv jk2020_cycle1 0.00038`.
+  x in ParaView is the domain position (0-0.5 m); lab = x + 0.30 m.
 
 **Kept snapshot of `jk2020` at 301 µs (the end of the run, the recycle's source):**
 `$WORK/ozone_detonation/runs/jk2020/snapshot_0.000301/` (273 MB, copied 2026-12-06): `processor*/0.000301` and
